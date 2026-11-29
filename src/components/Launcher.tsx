@@ -38,7 +38,11 @@ import { mediaOf } from '../media'
 import { addLink, addSwatch, normalizeUrl } from '../moodboard'
 import { parsePlace } from '../places'
 import { appleKeys } from '../platform'
-import { slidesOf, startPresenting } from '../slides'
+import { glideToItem, slidesOf, startPresenting } from '../slides'
+import { fontById } from '../fonts'
+import { geometricBounds } from '../geometry'
+import { LIST_RE } from '../layout'
+import type { El } from '../types'
 import { useStore } from '../store'
 import { tidySelection, tidyable } from '../tidy'
 
@@ -54,7 +58,7 @@ interface Command {
   label: string
   /** extra words it answers to */
   words?: string
-  group: 'Suggested' | 'Add' | 'Board' | 'Go to' | 'Help'
+  group: 'Suggested' | 'On this board' | 'Add' | 'Board' | 'Go to' | 'Help'
   icon: ReactNode
   hint?: string
   note?: string
@@ -144,6 +148,62 @@ function score(c: Command, q: string) {
   return 1
 }
 
+/** What a thing on the board says, for finding it. */
+function saysOf(el: El): string {
+  const plain = (t: string | undefined) => (t ?? '').split('\n').map((l) => l.replace(LIST_RE, '').trim()).filter(Boolean).join(' · ')
+  switch (el.type) {
+    case 'sticky':
+    case 'text':
+    case 'rect':
+    case 'ellipse':
+      return plain(el.text)
+    case 'link':
+      return [el.title, el.site, el.url].filter(Boolean).join(' · ')
+    case 'font':
+      return [fontById(el.font)?.name ?? el.font, el.sample].filter(Boolean).join(' · ')
+    case 'swatch':
+      return el.hex.toUpperCase()
+    case 'slide':
+      return el.name
+    default:
+      return ''
+  }
+}
+
+const KIND: Partial<Record<El['type'], string>> = { sticky: 'Sticky note', text: 'Text', rect: 'Shape', ellipse: 'Shape', link: 'Link', font: 'Font', swatch: 'Colour', slide: 'Slide' }
+
+/** Things on the board that say what's typed (two letters or more): choosing one glides there. */
+function onBoard(q: string): Command[] {
+  const t = q.trim().toLowerCase()
+  if (t.length < 2) return []
+  const s = S()
+  const out: Command[] = []
+  for (const el of s.doc.elements) {
+    const says = saysOf(el)
+    const at = says.toLowerCase().indexOf(t)
+    if (at < 0) continue
+    // the words around the match, short enough for one row
+    const from = Math.max(0, at - 18)
+    const label = (from > 0 ? '…' : '') + says.slice(from, from + 54) + (from + 54 < says.length ? '…' : '')
+    const icon = el.type === 'sticky' ? <StickyNote /> : el.type === 'link' ? <Link /> : el.type === 'swatch' ? <Palette /> : el.type === 'slide' ? <Presentation /> : el.type === 'rect' ? <Square /> : el.type === 'ellipse' ? <Circle /> : <Type />
+    out.push({
+      id: `find-${el.id}`,
+      label,
+      group: 'On this board',
+      icon,
+      note: KIND[el.type],
+      run: () => {
+        const b = geometricBounds([el])
+        if (!b) return
+        if (S().doc.key) S().select([el.id])
+        glideToItem(b)
+      },
+    })
+    if (out.length >= 6) break
+  }
+  return out
+}
+
 /** What the typed text itself could become (a link, a colour, a note). */
 function fromText(q: string): Command[] {
   const t = q.trim()
@@ -193,15 +253,16 @@ function LauncherOpen() {
       .filter((x) => x.s > 0)
       .sort((a, b) => b.s - a.s)
       .map((x) => x.c)
-    // nothing matches: the words become a sticky note (or text)
+    const found = onBoard(q)
+    // nothing matches: the words become a sticky note (or text); ↵ only shows where Enter goes
     const note: Command[] =
       !typed.length && !hits.length && S().doc.key && q.trim().length > 1
         ? [
-            { id: 'note', label: 'Add sticky note', group: 'Suggested', icon: <StickyNote />, note: `“${q.trim()}”`, hint: '↵', run: () => addSticky(q.trim()) },
+            { id: 'note', label: 'Add sticky note', group: 'Suggested', icon: <StickyNote />, note: `“${q.trim()}”`, ...(found.length ? {} : { hint: '↵' }), run: () => addSticky(q.trim()) },
             { id: 'note-text', label: 'Add as text', group: 'Suggested', icon: <Type />, note: `“${q.trim()}”`, run: () => addText(q.trim()) },
           ]
         : []
-    return [...typed, ...hits.slice(0, 9), ...note]
+    return [...typed, ...hits.slice(0, 9), ...found, ...note]
   }, [all, q, query])
 
   const pick = Math.min(at, Math.max(shown.length - 1, 0))
@@ -258,7 +319,8 @@ function LauncherOpen() {
         </div>
         <div className="launch-list" ref={list} role="listbox">
           {shown.map((c, i) => {
-            const head = !query && c.group !== lastGroup ? c.group : null
+            // while typing, only things found on the board get a heading
+            const head = (!query || c.group === 'On this board') && c.group !== lastGroup ? c.group : null
             lastGroup = c.group
             return (
               <div key={c.id}>

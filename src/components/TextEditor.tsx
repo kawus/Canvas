@@ -1,11 +1,12 @@
 import { finishEditing, isEditable, nextNote, registerEditor, updateEditingText } from '../actions'
 import { FONT_STACK, LINE_HEIGHT, STICKY_INK, type Palette } from '../constants'
 import { toScreen } from '../handles'
-import { boxTextLayout, isList } from '../layout'
+import { boxTextLayout, isList, LIST_RE } from '../layout'
 import { labelColor } from '../render'
 import { useStore } from '../store'
 import { measureText } from '../textMetrics'
 import type { CSSProperties } from 'react'
+import { flushSync } from 'react-dom'
 
 export function TextEditor({ palette }: { palette: Palette }) {
   const editingId = useStore((s) => s.editingId)
@@ -70,6 +71,9 @@ export function TextEditor({ palette }: { palette: Palette }) {
         if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) {
           e.preventDefault()
           finishEditing()
+        } else if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.nativeEvent.isComposing && continueList(e.currentTarget)) {
+          // a list keeps going: the next line starts with a box or bullet (an empty one ends the list)
+          e.preventDefault()
         } else if (e.key === 'Tab' && !e.shiftKey && el.type === 'sticky' && !e.nativeEvent.isComposing) {
           // the next note, beside this one and joined by a line
           e.preventDefault()
@@ -78,4 +82,34 @@ export function TextEditor({ palette }: { palette: Palette }) {
       }}
     />
   )
+}
+
+/**
+ * Enter on a list line: the next line starts with the same kind of mark, an empty
+ * box after a ticked one ("[ ] " after "[x] "), the way writing apps do. Enter on an
+ * empty item ends the list instead (the mark goes). Returns whether it handled the key.
+ */
+function continueList(ta: HTMLTextAreaElement) {
+  const { value, selectionStart: a, selectionEnd: b } = ta
+  if (a !== b) return false
+  const lineStart = value.lastIndexOf('\n', a - 1) + 1
+  const nl = value.indexOf('\n', a)
+  const lineEnd = nl < 0 ? value.length : nl
+  const line = value.slice(lineStart, lineEnd)
+  const m = LIST_RE.exec(line)
+  if (!m || a < lineStart + m[0].length) return false
+  let next: string
+  let caret: number
+  if (!line.slice(m[0].length).trim()) {
+    // an empty item: the list ends here
+    next = value.slice(0, lineStart) + value.slice(lineEnd)
+    caret = lineStart
+  } else {
+    const mark = m[0].replace(/\[(x|X)\]/, '[ ]').replace(/\[\]/, '[ ]')
+    next = value.slice(0, a) + '\n' + mark + value.slice(a)
+    caret = a + 1 + mark.length
+  }
+  flushSync(() => updateEditingText(next))
+  ta.setSelectionRange(caret, caret)
+  return true
 }

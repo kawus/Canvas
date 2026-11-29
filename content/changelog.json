@@ -278,7 +278,7 @@
         {
           "id": "launcher",
           "name": "Launcher",
-          "text": "Press ⌘K or / and type: add anything, present, export, jump to a board. Paste a link or type a note and press Enter.",
+          "text": "Press ⌘K or / and type: add anything, present, export, jump to a board. Paste a link or type a note and press Enter. It also finds notes, links and slides on the board.",
           "added": "2026-11-21"
         },
         {
@@ -335,7 +335,7 @@
   "releases": [
     {
       "date": "2026-11-29",
-      "title": "Smoother checklists",
+      "title": "Smoother checklists, and find on the board",
       "items": [
         {
           "text": "Writing a checklist no longer shows the boxes and your brackets on top of each other: while you type you see your words, and when you're done the brackets turn into boxes without anything moving.",
@@ -344,6 +344,14 @@
         {
           "text": "Checklists and bullets now work in free text made with the Text tool, as well as in sticky notes and shapes.",
           "feature": "notes"
+        },
+        {
+          "text": "Lists keep going: press Enter after a checklist item or bullet and the next line starts with a box or bullet for you. Enter on an empty item ends the list.",
+          "feature": "notes"
+        },
+        {
+          "text": "Find on the board: type a word into the launcher (⌘K) and pick a note, link or slide under On this board; the board glides there.",
+          "feature": "launcher"
         }
       ]
     },
