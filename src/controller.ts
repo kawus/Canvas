@@ -415,7 +415,7 @@ export class CanvasController {
   private tickAt(p: Point) {
     const s = useStore.getState()
     const top = hitTopmost(s.doc.elements, p, this.tolerance('touch'))
-    if (!top || (top.type !== 'sticky' && top.type !== 'rect' && top.type !== 'ellipse')) return false
+    if (!top || (top.type !== 'sticky' && top.type !== 'rect' && top.type !== 'ellipse' && top.type !== 'text')) return false
     const box = checkboxAt(top, p, 6 / s.viewport.zoom)
     if (!box) return false
     const text = toggledText(top.text ?? '', box.para)

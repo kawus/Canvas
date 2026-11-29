@@ -334,6 +334,20 @@
   ],
   "releases": [
     {
+      "date": "2026-11-29",
+      "title": "Smoother checklists",
+      "items": [
+        {
+          "text": "Writing a checklist no longer shows the boxes and your brackets on top of each other: while you type you see your words, and when you're done the brackets turn into boxes without anything moving.",
+          "feature": "notes"
+        },
+        {
+          "text": "Checklists and bullets now work in free text made with the Text tool, as well as in sticky notes and shapes.",
+          "feature": "notes"
+        }
+      ]
+    },
+    {
       "date": "2026-11-23",
       "title": "Calmer basics",
       "items": [

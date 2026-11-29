@@ -6,7 +6,7 @@ import { getBounds } from '../geometry'
 import { toWorld } from '../handles'
 import { importImages } from '../images'
 import { addLink, importImageUrl, isUrl } from '../moodboard'
-import { elementPrims, voicePrims, type Prim } from '../render'
+import { LABEL_MARK, elementPrims, type Prim, voicePrims } from '../render'
 import { dotSpacing } from '../snap'
 import { loadFont } from '../fonts'
 import { preloadVoice, stopVoice, voiceAudio } from '../voice'
@@ -106,7 +106,8 @@ export const ElementView = memo(function ElementView({
     )
   }
   let prims = elementPrims(el, palette)
-  if (editing) prims = el.type === 'text' ? [] : prims.filter((p) => p.tag !== 'text')
+  // while it's being written, only the paper (or shape) stays: the text box shows the words
+  if (editing) prims = el.type === 'text' ? [] : prims.filter((p) => p.tag !== 'text' && p.attrs.className !== LABEL_MARK)
   return (
     <g ref={ref} className={cls} opacity={hide ? 0 : faded ? 0.25 : 1}>
       {prims.map((p, i) => (

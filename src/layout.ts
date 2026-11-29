@@ -132,14 +132,19 @@ export function boxTextLayout(el: BoxEl | StickyEl): BoxTextLayout {
   return layout
 }
 
+/** Whether a note or label's text has list lines (it's then laid out, and edited, left-aligned). */
+export const isList = (text: string | undefined) => !!text && text.split('\n').some((p) => LIST_RE.test(p))
+
 /**
- * A note or label with list lines: a tidy list, left-aligned and centred as a block,
+ * A note or label with list lines: a tidy list, left-aligned,
  * with checkboxes and bullets drawn in front and long items wrapping under their text.
  */
 function listLayout(text: string, base: number, inner: BoxTextLayout['inner']): BoxTextLayout {
   type Row = { text: string; start: number; indent: boolean; para: number; first: boolean; kind?: ListMark['kind'] }
+  // items start where they do while you type "[ ] ", so finishing a note doesn't shift them
+  const indentAt = (fontSize: number) => Math.max(fontSize * 1.05, textWidth('[ ] ', fontSize))
   const rowsAt = (fontSize: number) => {
-    const indent = fontSize * 1.3
+    const indent = indentAt(fontSize)
     const rows: Row[] = []
     let pos = 0
     text.split('\n').forEach((para, i) => {
@@ -161,14 +166,14 @@ function listLayout(text: string, base: number, inner: BoxTextLayout['inner']): 
     fontSize = Math.max(8, fontSize * 0.92)
     rows = rowsAt(fontSize)
   }
-  const indent = fontSize * 1.3
+  const indent = indentAt(fontSize)
   const lh = fontSize * LINE_HEIGHT
   const height = rows.length * lh
   const top = inner.y + (inner.h - height) / 2
   const base0 = firstBaseline(fontSize)
-  const blockW = Math.min(inner.w, Math.max(...rows.map((r) => (r.indent ? indent : 0) + textWidth(r.text, fontSize))))
-  const left = inner.x + (inner.w - blockW) / 2
-  const size = fontSize * 0.78
+  // lists sit at the left of the note, where the text box puts them while you type
+  const left = inner.x
+  const size = Math.min(fontSize * 0.78, indent - fontSize * 0.25)
   const marks: ListMark[] = []
   const lines = rows.map((r, i) => {
     const y = top + base0 + i * lh
@@ -178,10 +183,40 @@ function listLayout(text: string, base: number, inner: BoxTextLayout['inner']): 
   return { fontSize, inner, top, height, lines, marks }
 }
 
+/**
+ * Free text with list lines: each line as typed (free text doesn't wrap), with
+ * checkboxes and bullets in front, the words starting where they do while you type.
+ */
+const textListCache = new WeakMap<object, BoxTextLayout>()
+export function textListLayout(el: TextEl): BoxTextLayout {
+  const cached = textListCache.get(el)
+  if (cached) return cached
+  const fontSize = el.fontSize
+  const lh = fontSize * LINE_HEIGHT
+  const base = firstBaseline(fontSize)
+  const indent = Math.max(fontSize * 1.05, textWidth('[ ] ', fontSize))
+  const size = Math.min(fontSize * 0.78, indent - fontSize * 0.25)
+  const marks: ListMark[] = []
+  let pos = 0
+  const lines = el.text.split('\n').map((para, i) => {
+    const y = el.y + base + i * lh
+    const m = LIST_RE.exec(para)
+    const start = pos
+    pos += para.length + 1
+    if (!m) return { text: para, x: el.x, y, start }
+    const kind: ListMark['kind'] = m[1].startsWith('[') ? (/x/i.test(m[1]) ? 'done' : 'box') : 'dot'
+    marks.push({ kind, x: el.x, y: y - fontSize * 0.36 - size / 2, size, para: i })
+    return { text: para.slice(m[0].length), x: el.x + indent, y, start: start + m[0].length, ...(kind === 'done' ? { done: true } : {}) }
+  })
+  const layout: BoxTextLayout = { fontSize, lines, marks, inner: { x: el.x, y: el.y, w: 0, h: lines.length * lh }, top: el.y, height: lines.length * lh }
+  textListCache.set(el, layout)
+  return layout
+}
+
 /** A note or label's checkbox under a point (with some room around it for fingers). */
-export function checkboxAt(el: BoxEl | StickyEl, p: [number, number], slack: number): ListMark | null {
+export function checkboxAt(el: BoxEl | StickyEl | TextEl, p: [number, number], slack: number): ListMark | null {
   if (!el.text || !el.text.includes('[')) return null
-  const l = boxTextLayout(el)
+  const l = el.type === 'text' ? textListLayout(el) : boxTextLayout(el)
   for (const m of l.marks ?? []) {
     if (m.kind === 'dot') continue
     const pad = Math.max(slack, m.size * 0.4)
@@ -227,7 +262,10 @@ export function textLinks(el: BoxEl | StickyEl | TextEl): TextLink[] {
     }
     let fontSize: number
     let lines: { text: string; x: number; y: number; start?: number }[]
-    if (el.type === 'text') {
+    if (el.type === 'text' && isList(text)) {
+      fontSize = el.fontSize
+      lines = textListLayout(el).lines
+    } else if (el.type === 'text') {
       fontSize = el.fontSize
       const lh = el.fontSize * LINE_HEIGHT
       const base = firstBaseline(el.fontSize)

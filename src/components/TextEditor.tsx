@@ -1,7 +1,7 @@
 import { finishEditing, isEditable, nextNote, registerEditor, updateEditingText } from '../actions'
 import { FONT_STACK, LINE_HEIGHT, STICKY_INK, type Palette } from '../constants'
 import { toScreen } from '../handles'
-import { boxTextLayout } from '../layout'
+import { boxTextLayout, isList } from '../layout'
 import { labelColor } from '../render'
 import { useStore } from '../store'
 import { measureText } from '../textMetrics'
@@ -42,7 +42,8 @@ export function TextEditor({ palette }: { palette: Palette }) {
       height: Math.max(l.height, lh) * v.zoom,
       fontSize: l.fontSize * v.zoom,
       color,
-      textAlign: 'center',
+      // a list is written left-aligned, exactly where the finished list sits
+      textAlign: isList(el.text) ? 'left' : 'center',
       whiteSpace: 'pre-wrap',
       overflowWrap: 'anywhere',
     }

@@ -13,7 +13,7 @@ import {
 } from './constants'
 import { fontById, fontFamily } from './fonts'
 import { isEmbed, mediaOf } from './media'
-import { CARD_INSET, boxTextLayout, linkLayout, textLinks } from './layout'
+import { type BoxTextLayout, CARD_INSET, boxTextLayout, isList, linkLayout, textLinks, textListLayout } from './layout'
 import { firstBaseline } from './textMetrics'
 import type { BoxEl, El, FreedrawEl, StickyEl, StrokePoint, TextEl, VoiceEl } from './types'
 
@@ -169,31 +169,38 @@ export function freedrawPath(el: FreedrawEl, complete = true) {
   return d
 }
 
+/** Checkboxes, bullets and link underlines: drawn with the text, hidden with it while it's being written. */
+export const LABEL_MARK = 'label-mark'
+
 /** A quiet underline under each web address in a note, text or label (a click opens it). */
 function underlines(el: BoxEl | StickyEl | TextEl, fill: string): Prim[] {
-  return textLinks(el).map((l) => ({ tag: 'rect', attrs: { x: l.x, y: l.y + l.fontSize * 0.12, width: l.w, height: Math.max(0.75, l.fontSize * 0.055), fill, fillOpacity: 0.55 } }))
+  return textLinks(el).map((l) => ({ tag: 'rect', attrs: { className: LABEL_MARK, x: l.x, y: l.y + l.fontSize * 0.12, width: l.w, height: Math.max(0.75, l.fontSize * 0.055), fill, fillOpacity: 0.55 } }))
 }
 
 function labelPrims(el: BoxEl | StickyEl, fill: string): Prim[] {
   if (!el.text) return []
   const l = boxTextLayout(el)
   if (!l.marks) return [{ tag: 'text', attrs: { fontFamily: FONT_STACK, fontSize: l.fontSize, fill }, lines: l.lines }, ...underlines(el, fill)]
-  // a list: checkboxes and bullets drawn in front, ticked items quieter
+  return [...listPrims(l, fill), ...underlines(el, fill)]
+}
+
+/** A list in a note, label or free text: checkboxes and bullets drawn in front, ticked items quieter. */
+function listPrims(l: BoxTextLayout, fill: string): Prim[] {
   const out: Prim[] = []
-  for (const m of l.marks) {
+  for (const m of l.marks ?? []) {
     const s = m.size
-    if (m.kind === 'dot') out.push({ tag: 'circle', attrs: { cx: m.x + s * 0.35, cy: m.y + s / 2, r: l.fontSize * 0.11, fill } })
-    else if (m.kind === 'box') out.push({ tag: 'rect', attrs: { x: m.x, y: m.y, width: s, height: s, rx: s * 0.24, ry: s * 0.24, fill: 'none', stroke: fill, strokeOpacity: 0.7, strokeWidth: Math.max(1, s * 0.1) } })
+    if (m.kind === 'dot') out.push({ tag: 'circle', attrs: { className: LABEL_MARK, cx: m.x + s * 0.35, cy: m.y + s / 2, r: l.fontSize * 0.11, fill } })
+    else if (m.kind === 'box') out.push({ tag: 'rect', attrs: { className: LABEL_MARK, x: m.x, y: m.y, width: s, height: s, rx: s * 0.24, ry: s * 0.24, fill: 'none', stroke: fill, strokeOpacity: 0.7, strokeWidth: Math.max(1, s * 0.1) } })
     else {
-      out.push({ tag: 'rect', attrs: { x: m.x, y: m.y, width: s, height: s, rx: s * 0.24, ry: s * 0.24, fill, fillOpacity: 0.75 } })
-      out.push({ tag: 'path', attrs: { d: `M${m.x + s * 0.25},${m.y + s * 0.53} L${m.x + s * 0.43},${m.y + s * 0.71} L${m.x + s * 0.76},${m.y + s * 0.32}`, fill: 'none', stroke: '#ffffff', strokeWidth: s * 0.14, strokeLinecap: 'round', strokeLinejoin: 'round' } })
+      out.push({ tag: 'rect', attrs: { className: LABEL_MARK, x: m.x, y: m.y, width: s, height: s, rx: s * 0.24, ry: s * 0.24, fill, fillOpacity: 0.75 } })
+      out.push({ tag: 'path', attrs: { className: LABEL_MARK, d: `M${m.x + s * 0.25},${m.y + s * 0.53} L${m.x + s * 0.43},${m.y + s * 0.71} L${m.x + s * 0.76},${m.y + s * 0.32}`, fill: 'none', stroke: '#ffffff', strokeWidth: s * 0.14, strokeLinecap: 'round', strokeLinejoin: 'round' } })
     }
   }
   const open = l.lines.filter((x) => !x.done)
   const done = l.lines.filter((x) => x.done)
   if (open.length) out.push({ tag: 'text', attrs: { fontFamily: FONT_STACK, fontSize: l.fontSize, fill }, lines: open })
   if (done.length) out.push({ tag: 'text', attrs: { fontFamily: FONT_STACK, fontSize: l.fontSize, fill, fillOpacity: 0.45 }, lines: done })
-  return [...out, ...underlines(el, fill)]
+  return out
 }
 
 /** Label colour on a shape: readable on solid fills, otherwise the shape's own colour. */
@@ -415,6 +422,7 @@ export function elementPrims(el: El, palette: Palette, assetUrl?: (hash: string)
       return [{ tag: 'path', attrs: { d, ...common } }]
     }
     case 'text': {
+      if (isList(el.text)) return [...listPrims(textListLayout(el), color), ...underlines(el, color)]
       const lh = el.fontSize * LINE_HEIGHT
       const base = firstBaseline(el.fontSize)
       const lines = el.text.split('\n').map((text, i) => ({ x: el.x, y: el.y + base + i * lh, text }))

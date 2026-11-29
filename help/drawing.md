@@ -37,7 +37,7 @@ A new note never lands on top of another: if something's already there, it goes 
 
 ## Can I make a checklist in a sticky note?
 
-Yes. Start a line with `[ ]` and a space, and it becomes a little checkbox; `- ` makes a bullet. Click or tap a box to tick it (and again to untick it); ticked items go quieter. The list lines up neatly, and long items wrap under their text. It works in shapes' labels too. People with a View link see the boxes but can't tick them.
+Yes. Start a line with `[ ]` and a space, and it becomes a little checkbox; `- ` makes a bullet. Click or tap a box to tick it (and again to untick it); ticked items go quieter. While you write, you see the list as you type it; when you're done, the brackets become boxes without anything moving. The list lines up on the left, and long items wrap under their text. It works in free text (the Text tool) and shapes' labels too. People with a View link see the boxes but can't tick them.
 
 ## Can I put a web address in a note?
 
