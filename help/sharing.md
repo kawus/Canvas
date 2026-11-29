@@ -9,6 +9,10 @@ order: 6
 
 Tap **Share** (top right), then **Copy link**, and send the link to anyone. They don't need an account. With the **View** link, they see the board as it changes and can like things and leave short notes, but they can't change it, so nobody overwrites anyone. On a phone the board opens filling the screen, ready to read.
 
+## Can I send a link to one thing on my board?
+
+Yes. Select it, open the **⋯** button and choose **Copy link to this** (or find it in the launcher, <kbd>⌘K</kbd>). The link opens the board right at that note, photo or link, zoomed in, and shows **Like** and **Note** on it, so people know which one you mean. It works like the View link: they can look and leave feedback, but not change anything.
+
 ## How do people give feedback on my board?
 
 Send them the **View** link. When they tap a photo, note, colour or anything else on your board, two choices appear: **Like** and **Note**. A like shows as a small heart with a count; a note shows as a little pin with their first letter. The first time someone leaves a note, they type their name. There's no account, and they can't change the board itself.
@@ -19,7 +23,7 @@ Feedback is free, on every board that's in the cloud.
 
 When people have liked something or left a note, a speech-bubble button appears next to **Share**, with the number of open notes and a blue dot for new ones. Tap it to see every note, and which things people liked most. Tap a note and Canvas glides to it on the board. When you've dealt with a note, tap **Resolve** (or the tick in the list) and its pin goes away. **Show resolved** brings resolved notes back, and you can reopen them.
 
-Your boards list shows **2 new** (for example) next to boards with notes you haven't seen yet.
+Your boards list shows **2 new** (for example) next to boards with notes you haven't seen yet. A board you have open in a browser tab shows it too, like **(2) Cabin weekend**, so you notice new notes without looking. Opening the feedback list counts them as seen.
 
 ## Can I leave notes on my own board?
 

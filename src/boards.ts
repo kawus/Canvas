@@ -64,8 +64,11 @@ function setHash(id: string, push: boolean) {
   else history.replaceState(null, '', url)
 }
 
+/** The browser tab's title for a board (TabTitle in Feedback.tsx adds new feedback in front). */
+export const pageTitle = (title: string) => (title && title !== 'Untitled' ? `${title} — Canvas` : 'Canvas · Free online whiteboard, no sign-up')
+
 function setTitle(doc: BoardDoc) {
-  document.title = doc.title && doc.title !== 'Untitled' ? `${doc.title} — Canvas` : 'Canvas · Free online whiteboard, no sign-up'
+  document.title = pageTitle(doc.title)
 }
 
 function show(doc: BoardDoc, isPersisted: boolean, keepViewport = false) {

@@ -352,6 +352,13 @@
         {
           "text": "Find on the board: type a word into the launcher (⌘K) and pick a note, link or slide under On this board; the board glides there.",
           "feature": "launcher"
+        },
+        {
+          "text": "Copy link to this: a link that opens your board right at one note, photo or link, with Like and Note on it. In the ⋯ menu of anything you select."
+        },
+        {
+          "text": "A board open in a browser tab shows new feedback in the tab's title, like (2) Cabin weekend.",
+          "feature": "feedback"
         }
       ]
     },

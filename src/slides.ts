@@ -1,6 +1,7 @@
 import { toScreen, toWorld } from './handles'
 import { newElementId } from './storage'
 import { onHistoryStep, useStore } from './store'
+import { useFeedback } from './feedback'
 import type { Box, El, SlideEl, Viewport } from './types'
 import { geometricBounds } from './geometry'
 
@@ -262,3 +263,45 @@ function revealChange(before: El[], after: El[]) {
   })
 }
 onHistoryStep(revealChange)
+
+/**
+ * A link to one thing on a board (/b/<id>?at=<item>): once the board has opened,
+ * glide to the item. Editors see it selected; people with a View link see the
+ * Like / Note choice on it, so it's clear which one the link meant.
+ */
+export function focusLinkedItem() {
+  const params = new URLSearchParams(location.search)
+  const at = params.get('at')
+  if (!at) return
+  params.delete('at')
+  const rest = params.toString()
+  history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`)
+  const started = Date.now()
+  let done = false
+  const tryFocus = () => {
+    if (done) return
+    const el = S().doc.elements.find((e) => e.id === at)
+    if (!el) {
+      if (Date.now() - started > 20000) stop()
+      return
+    }
+    stop()
+    // after the board's own first view has settled
+    setTimeout(() => {
+      const b = geometricBounds([el])
+      if (!b) return
+      glideToItem(b)
+      if (S().doc.key) S().select([el.id])
+      else {
+        const fb = useFeedback.getState()
+        if (fb.board === S().doc.id && fb.on) useFeedback.setState({ target: el.id, open: null, compose: null })
+      }
+    }, 450)
+  }
+  const unsub = useStore.subscribe(tryFocus)
+  function stop() {
+    done = true
+    unsub()
+  }
+  tryFocus()
+}

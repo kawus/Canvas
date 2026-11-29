@@ -31,6 +31,7 @@ import { toScreen } from '../handles'
 import { glideToBox } from '../slides'
 import { fontById } from '../fonts'
 import { useStore } from '../store'
+import { pageTitle } from '../boards'
 import type { El } from '../types'
 
 /** How far hearts and pins follow the zoom: half size at most zoomed out, one and a half at most zoomed in. */
@@ -613,3 +614,28 @@ function FeedbackPanel({ palette, seen }: { palette: Palette; seen: number }) {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/**
+ * The browser tab shows new feedback on your board, like the blue dot does:
+ * "(2) Cabin weekend — Canvas", so a board left open in a tab says when someone
+ * has left a note. Opening the feedback list counts them as seen.
+ */
+export function TabTitle() {
+  const title = useStore((s) => s.doc.title)
+  const docId = useStore((s) => s.doc.id)
+  const owner = useStore((s) => !!s.doc.key)
+  const elements = useStore((s) => s.doc.elements)
+  const items = useFeedback((s) => (s.board === docId ? s.items : null))
+  const panel = useFeedback((s) => s.panel)
+  const mine = useFeedback((s) => s.mine)
+  useEffect(() => {
+    let fresh = 0
+    if (owner && items?.length && !panel) {
+      const ids = new Set(elements.map((e) => e.id))
+      const seen = seenAt(docId)
+      fresh = openNotes(items, ids).filter((n) => isFresh(items, n, seen, mine)).length
+    }
+    document.title = (fresh ? `(${fresh}) ` : '') + pageTitle(title)
+  }, [title, docId, owner, elements, items, panel, mine])
+  return null
+}

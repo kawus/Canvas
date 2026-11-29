@@ -173,3 +173,8 @@ export function shareUrl(doc: BoardDoc) {
 export function boardUrl(id: string, key?: string) {
   return `${location.origin}${location.pathname}b/${id}${key ? `#${key}` : ''}`
 }
+
+/** A link to one thing on a board: the board's View link, opening right at it (?at=, see focusLinkedItem in slides.ts). */
+export function spotUrl(id: string, elementId: string) {
+  return `${boardUrl(id)}?at=${encodeURIComponent(elementId)}`
+}

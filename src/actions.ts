@@ -3,7 +3,7 @@ import { regroup, unitBounds, units } from './groups'
 import { FONT_SIZE, LINE_HEIGHT, STICKY_SIZE } from './constants'
 import { center, geometricBounds, translateEl } from './geometry'
 import { toWorld } from './handles'
-import { newElementId } from './storage'
+import { newElementId, spotUrl } from './storage'
 import { selectedElements, useStore } from './store'
 import type { BoxEl, El, LineEl, StickyEl, TextEl } from './types'
 import { cleanElements } from './sanitize'
@@ -497,4 +497,18 @@ function listToNotes(textId: string) {
   const elements = [...s.doc.elements.filter((e) => e.id !== textId), ...kept, ...notes]
   s.commit(elements)
   s.select(notes.map((n) => n.id))
+}
+
+/** Copy a link that opens the board right at the selected thing (for "have a look at this one"). */
+export function copySpotLink() {
+  const s = S()
+  if (s.selectedIds.length !== 1) return
+  if (s.cloud === false) {
+    s.showToast('Links to a spot need the board saved online')
+    return
+  }
+  navigator.clipboard
+    ?.writeText(spotUrl(s.doc.id, s.selectedIds[0]))
+    .then(() => s.showToast('Link copied. It opens the board right here'))
+    .catch(() => s.showToast('Couldn’t copy the link'))
 }

@@ -67,7 +67,10 @@ export async function handle(request) {
     }
   }
 
-  const target = valid ? `/#${id}` : '/'
+  // a link to one thing on the board (?at=) opens right at it
+  const at = url.searchParams.get('at') ?? ''
+  const spot = valid && /^[\w.:-]{1,64}$/.test(at) ? `?at=${at}` : ''
+  const target = valid ? `/${spot}#${id}` : '/'
   const page = `<!doctype html>
 <html lang="en">
 <head>

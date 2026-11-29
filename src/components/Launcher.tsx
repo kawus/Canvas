@@ -28,7 +28,7 @@ import {
   Image,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { createStickyAt, createTextAt, finishEditing } from '../actions'
+import { copySpotLink, createStickyAt, createTextAt, finishEditing } from '../actions'
 import { duplicateBoard, newBoard } from '../boards'
 import { copyPictureNow, exportPdf, exportPng } from '../export'
 import { changelogUrl, openHelp } from '../help'
@@ -97,6 +97,7 @@ function commands(boards: BoardRow[]): Command[] {
   }
   if (slidesOf(s.doc.elements).length) add({ id: 'present', label: 'Present', words: 'slides play show', group: 'Suggested', icon: <Presentation />, run: () => startPresenting(0) })
   const sel = s.doc.elements.filter((e) => s.selectedIds.includes(e.id))
+  if (own && sel.length === 1) add({ id: 'spot-link', label: 'Copy link to this', words: 'share url point here', group: 'Suggested', icon: <Link />, run: () => copySpotLink() })
   if (own && tidyable(sel).length >= 2) add({ id: 'tidy', label: 'Tidy up the selection', words: 'arrange neat', group: 'Suggested', icon: <LayoutGrid />, run: tidySelection })
   if (own) {
     add({ id: 'link', label: 'Link, video or music…', words: 'url youtube spotify website', group: 'Add', icon: <Link />, run: () => S().setInsert('link') })

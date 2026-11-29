@@ -5,7 +5,8 @@ import { routeFromHash, startPersistence } from './boards'
 import { Canvas } from './components/Canvas'
 import { EmptyHint, FocusExit, HistoryControls, Toast, ZoomControls } from './components/Corners'
 import { PeerAvatars, PeerCursors } from './components/Presence'
-import { FeedbackButton, FeedbackLayer, NoteComposer } from './components/Feedback'
+import { focusLinkedItem } from './slides'
+import { FeedbackButton, FeedbackLayer, NoteComposer, TabTitle } from './components/Feedback'
 import { ConnectAppCard } from './components/ConnectApp'
 import { startFeedback } from './feedback'
 import { StylePanel } from './components/StylePanel'
@@ -47,6 +48,8 @@ const subscribeDark = (cb: () => void) => {
 }
 
 export default function App() {
+  // a link to one thing on a board (/b/<id>?at=…) opens right at it
+  useEffect(() => focusLinkedItem(), [])
   const theme = useStore((s) => s.theme)
   const loaded = useStore((s) => s.loaded)
   const viewOnly = useStore((s) => s.loaded && !s.doc.key)
@@ -100,6 +103,7 @@ export default function App() {
       <TextEditor palette={palette} />
       <PeerCursors />
       <FeedbackLayer palette={palette} />
+      <TabTitle />
       <EmptyHint />
 
       <div className="top-left">

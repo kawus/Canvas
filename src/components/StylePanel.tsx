@@ -9,20 +9,21 @@ import {
   AlignVerticalSpaceAround,
   BringToFront,
   Copy,
-  Group,
-  Ungroup,
   Crop,
-  LayoutDashboard,
   Ellipsis,
   ExternalLink,
-  Palette as PaletteIcon,
-  SendToBack,
+  Group,
+  LayoutDashboard,
+  Link2,
   MessageCircle,
-  Trash2,
+  Palette as PaletteIcon,
   Play,
+  SendToBack,
+  Trash2,
+  Ungroup,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { alignSelection, bringToFront, distributeSelection, duplicateSelection, sendToBack, type AlignMode } from '../actions'
+import { alignSelection, bringToFront, copySpotLink, distributeSelection, duplicateSelection, sendToBack, type AlignMode } from '../actions'
 import { COLOR_KEYS, COLOR_NAMES, FONT_SIZE, STICKY_FILL, type Palette } from '../constants'
 import { openLink } from '../controller'
 import { startCrop } from '../crop'
@@ -237,6 +238,12 @@ export function StylePanel({ palette }: { palette: Palette }) {
                   <span className="menu-icon"><Ungroup /></span>
                   <span className="menu-label">Ungroup</span>
                   <span className="menu-hint">{formatKbd('⇧⌘G')}</span>
+                </button>
+              )}
+              {sel.length === 1 && (
+                <button type="button" className="menu-item" onClick={() => { copySpotLink(); setOpen(false) }} data-testid="copy-spot-link">
+                  <span className="menu-icon"><Link2 /></span>
+                  <span className="menu-label">Copy link to this</span>
                 </button>
               )}
               <button type="button" className="menu-item" onClick={() => { duplicateSelection(); setOpen(false) }} data-testid="duplicate-sel">
