@@ -6,6 +6,7 @@ import { allBoards, canScan, inHomeScreenApp, libraryAvailable, myCanvasIn, myCa
 import { helpUrl } from '../help'
 import { track } from '../pro'
 import { useStore } from '../store'
+import { UNNAMED } from '../naming'
 import { feedbackCounts, seenAt } from '../feedback'
 import { BoardThumb } from './BoardThumb'
 import { QrScanner } from './ConnectApp'
@@ -70,7 +71,7 @@ function AllBoards({ close, welcome }: { close: () => void; welcome: boolean }) 
   }, [])
 
   const q = query.trim().toLowerCase()
-  const shown = (boards ?? []).filter((b) => !q || (b.title || 'Untitled').toLowerCase().includes(q))
+  const shown = (boards ?? []).filter((b) => !q || (b.title || UNNAMED).toLowerCase().includes(q))
 
   return (
     <div className="dialog boards-dialog" role="dialog" aria-modal="true" aria-labelledby="boards-title" data-testid="all-boards">
@@ -114,7 +115,7 @@ function AllBoards({ close, welcome }: { close: () => void; welcome: boolean }) 
           >
             <BoardThumb id={b.id} version={b.updatedAt} here={b.here} />
             <span className="board-row-main">
-              <span className="board-row-title">{b.title || 'Untitled'}</span>
+              <span className="board-row-title">{b.title || UNNAMED}</span>
               <span className="board-row-meta">
                 {timeAgo(b.updatedAt)}
                 {b.count !== undefined && ` · ${items(b.count)}`}

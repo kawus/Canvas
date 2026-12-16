@@ -44,6 +44,7 @@ import { geometricBounds } from '../geometry'
 import { LIST_RE } from '../layout'
 import type { El } from '../types'
 import { useStore } from '../store'
+import { boardName, UNNAMED } from '../naming'
 import { tidySelection, tidyable } from '../tidy'
 
 /**
@@ -115,8 +116,8 @@ function commands(boards: BoardRow[]): Command[] {
   add({ id: 'share', label: 'Share…', words: 'link invite feedback', group: 'Board', icon: <Share />, run: () => (document.querySelector('[data-testid=share]') as HTMLElement | null)?.click() })
   const content = s.doc.elements.filter((e) => e.type !== 'slide')
   if (content.length) {
-    add({ id: 'pdf', label: 'Export as PDF', words: 'download save print', group: 'Board', icon: <FileText />, run: () => void exportPdf(S().doc.elements, S().doc.title) })
-    add({ id: 'png', label: 'Export as image', words: 'download save png picture', group: 'Board', icon: <Image />, run: () => void exportPng(S().doc.elements, S().doc.title) })
+    add({ id: 'pdf', label: 'Export as PDF', words: 'download save print', group: 'Board', icon: <FileText />, run: () => void exportPdf(S().doc.elements, boardName(S().doc)) })
+    add({ id: 'png', label: 'Export as image', words: 'download save png picture', group: 'Board', icon: <Image />, run: () => void exportPng(S().doc.elements, boardName(S().doc)) })
     add({ id: 'copy-picture', label: 'Copy as picture', words: 'clipboard image png paste screenshot', group: 'Board', icon: <Image />, run: () => copyPictureNow() })
   }
   // with something selected, ⇧1 (and ⇧2) zooms to just that
@@ -127,7 +128,7 @@ function commands(boards: BoardRow[]): Command[] {
   add({ id: 'new', label: 'New board', words: 'blank create', group: 'Board', icon: <Plus />, run: () => void newBoard() })
   if (own) add({ id: 'duplicate', label: 'Duplicate board', words: 'copy', group: 'Board', icon: <Copy />, run: () => void duplicateBoard() })
   for (const b of boards.filter((b) => b.id !== s.doc.id).slice(0, 8)) {
-    add({ id: `board-${b.id}`, label: b.title || 'Untitled', words: 'board open go', group: 'Go to', icon: <Grid2x2 />, note: when(b.updatedAt), run: () => (location.hash = `#${b.id}`) })
+    add({ id: `board-${b.id}`, label: b.title || UNNAMED, words: 'board open go', group: 'Go to', icon: <Grid2x2 />, note: when(b.updatedAt), run: () => (location.hash = `#${b.id}`) })
   }
   add({ id: 'keys', label: 'Keyboard shortcuts', words: 'keys help', group: 'Help', icon: <Keyboard />, hint: '?', run: () => S().setPanel('keys') })
   add({ id: 'help', label: 'Help centre', words: 'support questions', group: 'Help', icon: <LifeBuoy />, run: () => openHelp() })

@@ -13,7 +13,7 @@ There's no sign-up. Open [Canvas](app:) and start drawing.
 
 ## How do I start a new board?
 
-Every time you open Canvas you're on a board, with the Select tool picked so a stray tap never leaves a mark — pick the pen or another tool to start. To start another, open the **board menu** (the Canvas logo, top left) and choose **New board**. Give it a name by clicking **Untitled** next to the logo and typing.
+Every time you open Canvas you're on a board, with the Select tool picked so a stray tap never leaves a mark — pick the pen or another tool to start. To start another, open the **board menu** (the Canvas logo, top left) and choose **New board**. Until you name it, a board goes by its first words, such as the heading or first note you write, so your boards are easy to tell apart. To choose a name of your own, click the name next to the logo and type. Clear it to go back to the automatic name.
 
 ## Do I need to save?
 

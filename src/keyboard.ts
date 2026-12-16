@@ -6,7 +6,7 @@ import {
   canTab,
   canvasCopyIn,
   copySelection,
-  createStickyAt,
+  createTypedSticky,
   typeIntoEditor,
   duplicateSelection,
   isEditable,
@@ -146,8 +146,7 @@ export function startKeyboard() {
     // selection stay shortcuts, or N right after finishing a note would type into that one.)
     if (s.tool === 'sticky' && e.key.length === 1 && e.key !== ' ' && !e.isComposing) {
       e.preventDefault()
-      const v = s.viewport
-      createStickyAt((window.innerWidth / 2 - v.x) / v.zoom, (window.innerHeight / 2.2 - v.y) / v.zoom)
+      createTypedSticky()
       typeIntoEditor(e.key)
       return
     }

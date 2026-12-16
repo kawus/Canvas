@@ -200,7 +200,7 @@
         {
           "id": "export",
           "name": "Export",
-          "text": "A crisp PDF, PNG or SVG of the whole board or a selection, or copy it as a picture to paste anywhere.",
+          "text": "A crisp PDF, PNG or SVG of the whole board, a selection or a slide, or copy it as a picture to paste anywhere.",
           "added": "2026-10-29"
         },
         {
@@ -294,6 +294,12 @@
           "added": "2026-11-21"
         },
         {
+          "id": "names",
+          "name": "Automatic board names",
+          "text": "Boards name themselves from their first words, until you give them a name.",
+          "added": "2026-12-16"
+        },
+        {
           "id": "warm",
           "name": "Warm paper look",
           "text": "Soft paper tones in light and dark mode.",
@@ -371,6 +377,29 @@
         },
         {
           "text": "Canvas opens faster: about half a second sooner on a phone with a slow connection. Panels you open now and then, like presenting or earlier versions, load quietly in the background once your board is up, so they still open instantly."
+        },
+        {
+          "text": "Boards name themselves. Until you give a board a name, it goes by its first words, so your list of boards no longer reads Untitled, Untitled, Untitled. Type a name any time to choose your own.",
+          "feature": "names"
+        },
+        {
+          "text": "Exporting a slide gives you what's on it. Before, with only the slide selected, there was nothing to export.",
+          "feature": "export"
+        },
+        {
+          "text": "Click anywhere inside an empty rectangle or circle to select it, not only its outline. Dragging from inside still draws a selection box.",
+          "feature": "shapes"
+        },
+        {
+          "text": "Notes made by typing (N, type, Esc, N…) now line up in rows, in the order you wrote them.",
+          "feature": "notes"
+        },
+        {
+          "text": "Tab at the edge of the screen keeps the next note or shape beside the last one, and the board moves along with you.",
+          "feature": "flowchart"
+        },
+        {
+          "text": "Smaller touches: when a selection mixes colours, the colour dot shows both; a long label on a short arrow wraps to fit between the shapes; new photos land clear of the buttons at the bottom; and exports are named after the board."
         }
       ]
     },

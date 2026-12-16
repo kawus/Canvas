@@ -6,7 +6,7 @@ import { groupOf, withGroups } from './groups'
 import { cloneWithNewIds, createStickyAt, createTextAt, finishEditing, isEditable, startEditing } from './actions'
 import { bindTarget, resolveDraftLine } from './bindings'
 import { MAX_ZOOM, MIN_ZOOM } from './constants'
-import { geometricBounds, hitTest, hitTopmost, normalizeBox, pointInBox, scaleEl, translateEl } from './geometry'
+import { geometricBounds, hitTest, hitTopmost, hollowAt, normalizeBox, pointInBox, scaleEl, translateEl } from './geometry'
 import { HANDLE_DIR, getHandles, hitHandle, selectionFrame, toWorld, type HandleId } from './handles'
 import { gridStep, guidesFor, snapMove, snapTargets, snapValues, type SnapOptions } from './snap'
 import { choosePencil, HOLD_MS, HOLD_SLOP, menuCenter, pickAt } from './pencilMenu'
@@ -32,7 +32,7 @@ type Action =
       bind?: string
       targets?: Box[]
     }
-  | { kind: 'marquee'; pointerId: number; start: Point; base: string[] }
+  | { kind: 'marquee'; pointerId: number; start: Point; base: string[]; sx: number; sy: number; moved: boolean }
   | {
       kind: 'move'
       pointerId: number
@@ -558,7 +558,7 @@ export class CanvasController {
     }
     const base = e.shiftKey ? s.selectedIds : []
     s.select(base)
-    this.action = { kind: 'marquee', pointerId: e.pointerId, start: p, base }
+    this.action = { kind: 'marquee', pointerId: e.pointerId, start: p, base, sx, sy, moved: false }
   }
 
   /** Whether a press lands on the current selection: one of its handles, its frame, or a selected item. */
@@ -694,6 +694,8 @@ export class CanvasController {
         break
       }
       case 'marquee': {
+        if (!a.moved && Math.hypot(sx - a.sx, sy - a.sy) < DRAG_THRESHOLD) return
+        a.moved = true
         const p = this.world(sx, sy)
         const box = normalizeBox(a.start[0], a.start[1], p[0], p[1])
         s.setMarquee(box)
@@ -955,7 +957,10 @@ export class CanvasController {
 
     switch (a.kind) {
       case 'pan':
-        if (!a.moved && a.touch && s.tool === 'select') s.select([])
+        if (!a.moved && a.touch && s.tool === 'select') {
+          const hollow = s.doc.key ? hollowAt(s.doc.elements, this.world(a.sx, a.sy)) : null
+          s.select(hollow ? groupOf(s.doc.elements, hollow.id) : [])
+        }
         // a tap on a video or song's picture plays it (also on view-only boards and in earlier versions)
         if (!a.moved && this.playAt(a.sx, a.sy, e.pointerType)) break
         // a tap on a web address in a note opens it (for people looking at a board, one tap)
@@ -1004,9 +1009,16 @@ export class CanvasController {
         s.select([final.id])
         break
       }
-      case 'marquee':
+      case 'marquee': {
         s.setMarquee(null)
+        // a click (no drag) inside an empty shape picks it
+        const hollow = a.moved ? null : hollowAt(s.doc.elements, a.start)
+        if (hollow) {
+          const unit = groupOf(s.doc.elements, hollow.id)
+          s.select(e.shiftKey ? [...new Set([...a.base, ...unit])] : unit)
+        }
         break
+      }
       case 'move':
         if (a.moved) {
           s.commit(s.doc.elements, a.before)

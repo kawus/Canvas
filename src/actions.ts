@@ -7,7 +7,7 @@ import { newElementId, spotUrl } from './storage'
 import { selectedElements, useStore } from './store'
 import type { BoxEl, El, LineEl, StickyEl, TextEl } from './types'
 import { cleanElements } from './sanitize'
-import { settleBox, showBox } from './placement'
+import { clearArea, GAP, settleBox, showBox } from './placement'
 import { fontById } from './fonts'
 
 const S = () => useStore.getState()
@@ -69,10 +69,52 @@ export function createTextAt(x: number, y: number, text = '') {
  * It goes where it was asked for, or beside whatever is already there, and never
  * under the buttons at the edges of the screen (placement.ts).
  */
-export function createStickyAt(x: number, y: number, text = '') {
+/** The notes made by typing in a row: where the next one goes. */
+let typed: { last: string; rowStart: string } | null = null
+
+/**
+ * A note made by just typing (sticky tool picked). The first goes in the middle of
+ * the view; each next one to the right of the one before, and when the row reaches
+ * the edge of the screen, a new row starts underneath, so notes read in the order
+ * they were written.
+ */
+export function createTypedSticky() {
+  const s = S()
+  const v = s.viewport
+  let x = (window.innerWidth / 2 - v.x) / v.zoom
+  let y = (window.innerHeight / 2.2 - v.y) / v.zoom
+  let newRow = true
+  let goOn = false
+  const last = typed && s.doc.elements.find((e) => e.id === typed!.last)
+  const first = typed && s.doc.elements.find((e) => e.id === typed!.rowStart)
+  if (last?.type === 'sticky' && first?.type === 'sticky') {
+    const area = clearArea()
+    const lb = { minX: last.x, minY: last.y, maxX: last.x + last.w, maxY: last.y + last.h }
+    const seen = lb.maxX > area.minX && lb.minX < area.maxX && lb.maxY > area.minY && lb.minY < area.maxY
+    if (seen) {
+      goOn = true
+      const half = STICKY_SIZE / 2
+      if (last.x + last.w + GAP + STICKY_SIZE <= area.maxX) {
+        x = last.x + last.w + GAP + half
+        y = last.y + half
+        newRow = false
+      } else {
+        x = first.x + half
+        y = Math.max(first.y + first.h, last.y + last.h) + GAP + half
+      }
+    }
+  }
+  // the next one in the run goes where it belongs, and the view follows it there
+  const id = createStickyAt(x, y, '', goOn)
+  typed = { last: id, rowStart: newRow ? id : typed!.rowStart }
+}
+
+export function createStickyAt(x: number, y: number, text = '', follow = false) {
   const s = S()
   const half = STICKY_SIZE / 2
-  const spot = settleBox({ minX: x - half, minY: y - half, maxX: x + half, maxY: y + half }, { onScreen: true })
+  const want = { minX: x - half, minY: y - half, maxX: x + half, maxY: y + half }
+  const spot = follow ? settleBox(want) : settleBox(want, { onScreen: true })
+  if (follow) showBox(spot)
   const el: StickyEl = {
     id: newElementId(),
     type: 'sticky',
@@ -88,10 +130,11 @@ export function createStickyAt(x: number, y: number, text = '') {
   if (text) {
     s.commit([...before, el], before)
     s.select([el.id])
-    return
+    return el.id
   }
   s.setElementsLive([...before, el])
   startEditing(el.id, before)
+  return el.id
 }
 
 /** Elements whose text is edited in place: free text, stickies and shape labels. */
@@ -166,7 +209,9 @@ export function nextNote(fromId?: string) {
   if (s.editingId) finishEditing()
   const gap = cur.type === 'sticky' ? 72 : 96
   const want = { minX: cur.x + cur.w + gap, minY: cur.y, maxX: cur.x + cur.w * 2 + gap, maxY: cur.y + cur.h }
-  const spot = settleBox(want, { onScreen: true })
+  // beside it even past the edge of the screen (the view follows), so the map keeps its shape
+  const spot = settleBox(want)
+  showBox(spot)
   const next: StickyEl | BoxEl =
     cur.type === 'sticky'
       ? { id: newElementId(), type: 'sticky', color: cur.color, x: spot.minX, y: spot.minY, w: cur.w, h: cur.h, text: '', fontSize: cur.fontSize }

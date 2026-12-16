@@ -149,6 +149,10 @@ export function StylePanel({ palette }: { palette: Palette }) {
   const single = sel.length === 1 ? sel[0] : null
   const swatches = colorField === 'stickyColor' ? STICKY_FILL : palette
   const activeColor = current[colorField]
+  // the dot shows the colours as they look: notes in their paper colour, the rest in ink;
+  // two different ones show half and half
+  const looks = [...new Set(sel.filter(hasInk).map((e) => (e.type === 'sticky' ? STICKY_FILL : palette)[e.color]))]
+  const dot = looks.length > 1 ? `linear-gradient(135deg, ${looks[0]} 50%, ${looks[1]} 50%)` : swatches[activeColor]
   const swatchEls = sel.filter((e) => e.type === 'swatch')
 
   return (
@@ -276,7 +280,7 @@ export function StylePanel({ palette }: { palette: Palette }) {
             onClick={() => toggle('color')}
             data-testid="prop-color"
           >
-            <span className="color-dot" style={{ background: swatches[activeColor] }} />
+            <span className="color-dot" style={{ background: dot }} />
           </button>
         )}
         {swatchEls.length > 0 && <SwatchColor els={swatchEls} />}

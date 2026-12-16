@@ -1,7 +1,7 @@
 import { canTab, finishEditing, isEditable, nextNote, registerEditor, updateEditingText } from '../actions'
 import { FONT_STACK, LINE_HEIGHT, STICKY_INK, type Palette } from '../constants'
 import { toScreen } from '../handles'
-import { boxTextLayout, isList, LINE_LABEL_FONT, LINE_LABEL_WRAP, lineLabelLayout, LIST_RE } from '../layout'
+import { boxTextLayout, isList, LINE_LABEL_FONT, lineLabelLayout, LIST_RE } from '../layout'
 import { labelColor } from '../render'
 import { useStore } from '../store'
 import { measureText } from '../textMetrics'
@@ -38,7 +38,7 @@ export function TextEditor({ palette }: { palette: Palette }) {
     const lh = LINE_LABEL_FONT * LINE_HEIGHT
     const height = l ? l.height : lh
     // empty, it's just wide enough for its placeholder
-    const width = l ? LINE_LABEL_WRAP : LINE_LABEL_FONT * 6.5
+    const width = l ? l.wrap : LINE_LABEL_FONT * 6.5
     const [x, y] = toScreen(v, (l ? l.cx : (el.x1 + el.x2) / 2) - width / 2, l ? l.top : (el.y1 + el.y2) / 2 - lh / 2)
     style = {
       left: x,

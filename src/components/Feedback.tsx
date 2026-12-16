@@ -31,6 +31,7 @@ import { toScreen } from '../handles'
 import { glideToBox } from '../slides'
 import { fontById } from '../fonts'
 import { useStore } from '../store'
+import { boardName } from '../naming'
 import { pageTitle } from '../boards'
 import type { El } from '../types'
 
@@ -621,7 +622,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
  * has left a note. Opening the feedback list counts them as seen.
  */
 export function TabTitle() {
-  const title = useStore((s) => s.doc.title)
+  const name = useStore((s) => boardName(s.doc))
   const docId = useStore((s) => s.doc.id)
   const owner = useStore((s) => !!s.doc.key)
   const elements = useStore((s) => s.doc.elements)
@@ -635,7 +636,7 @@ export function TabTitle() {
       const seen = seenAt(docId)
       fresh = openNotes(items, ids).filter((n) => isFresh(items, n, seen, mine)).length
     }
-    document.title = (fresh ? `(${fresh}) ` : '') + pageTitle(title)
-  }, [title, docId, owner, elements, items, panel, mine])
+    document.title = (fresh ? `(${fresh}) ` : '') + pageTitle(name)
+  }, [name, docId, owner, elements, items, panel, mine])
   return null
 }

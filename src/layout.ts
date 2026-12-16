@@ -413,6 +413,8 @@ export interface LineLabelLayout {
   height: number
   /** too long for its line, so it sits beside it (and the line stays whole) */
   beside: boolean
+  /** the width it wraps at */
+  wrap: number
   /** the label and the room around it, where the line breaks */
   box: { minX: number; minY: number; maxX: number; maxY: number }
   lines: { text: string; x: number; y: number }[]
@@ -430,20 +432,29 @@ export function lineLabelLayout(el: LineEl): LineLabelLayout | null {
   const cached = lineCache.get(el)
   if (cached) return cached
   const fontSize = LINE_LABEL_FONT
-  const wrapped = wrapTextAt(el.text, fontSize, LINE_LABEL_WRAP)
-  const widths = wrapped.map((l) => textWidth(l.text, fontSize))
-  const width = Math.max(0, ...widths)
   const lh = fontSize * LINE_HEIGHT
-  const height = wrapped.length * lh
-  const hw = width / 2 + LINE_LABEL_PAD
-  const hh = height / 2 + LINE_LABEL_PAD / 2
+  const text = el.text
+  const measure = (wrap: number) => {
+    const wrapped = wrapTextAt(text, fontSize, wrap)
+    const widths = wrapped.map((l) => textWidth(l.text, fontSize))
+    const height = wrapped.length * lh
+    return { wrap, wrapped, widths, height, hw: Math.max(0, ...widths) / 2 + LINE_LABEL_PAD, hh: height / 2 + LINE_LABEL_PAD / 2 }
+  }
+  let m = measure(LINE_LABEL_WRAP)
   const dx = Math.abs(el.x2 - el.x1)
   const dy = Math.abs(el.y2 - el.y1)
   const len = Math.hypot(dx, dy)
   // how much of the line is left on either side of the label (room for an arrowhead and a bit)
-  const half = Math.min(dx > 1e-6 ? hw / dx : Infinity, dy > 1e-6 ? hh / dy : Infinity)
+  const half = Math.min(dx > 1e-6 ? m.hw / dx : Infinity, dy > 1e-6 ? m.hh / dy : Infinity)
   const left = (0.5 - half) * len
   const beside = !(left >= 24)
+  // above a short, mostly level line (between two shapes), it wraps to the line's width so it
+  // stays in the gap instead of spreading over the shapes on either side
+  if (beside && dx >= dy) {
+    const wrap = Math.min(LINE_LABEL_WRAP, Math.max(fontSize * 5, dx - 2 * LINE_LABEL_PAD))
+    if (wrap < LINE_LABEL_WRAP) m = measure(wrap)
+  }
+  const { wrapped, widths, height, hw, hh } = m
   let cx = (el.x1 + el.x2) / 2
   let cy = (el.y1 + el.y2) / 2
   if (beside) {
@@ -459,6 +470,7 @@ export function lineLabelLayout(el: LineEl): LineLabelLayout | null {
     top,
     height,
     beside,
+    wrap: m.wrap,
     box: { minX: cx - hw, minY: cy - hh, maxX: cx + hw, maxY: cy + hh },
     lines: wrapped.map((l, i) => ({ text: l.text, x: cx - widths[i] / 2, y: top + base + i * lh })),
   }

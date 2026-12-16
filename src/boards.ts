@@ -5,6 +5,7 @@ import { deleteRoom, isLive, startCollab, stopCollab } from './collab'
 import { adoptLibrary, allBoards, forgetKey, inSafariTab, keyFor, myCanvasIn, onLibraryChange } from './library'
 import { activateProLink } from './pro'
 import { refreshPreview } from './preview'
+import { boardName, isNamed } from './naming'
 import { useStore } from './store'
 import { countCheck } from './usage'
 import {
@@ -65,10 +66,10 @@ function setHash(id: string, push: boolean) {
 }
 
 /** The browser tab's title for a board (TabTitle in Feedback.tsx adds new feedback in front). */
-export const pageTitle = (title: string) => (title && title !== 'Untitled' ? `${title} — Canvas` : 'Canvas · Free online whiteboard, no sign-up')
+export const pageTitle = (name: string) => (isNamed(name) ? `${name} — Canvas` : 'Canvas · Free online whiteboard, no sign-up')
 
 function setTitle(doc: BoardDoc) {
-  document.title = pageTitle(doc.title)
+  document.title = pageTitle(boardName(doc))
 }
 
 function show(doc: BoardDoc, isPersisted: boolean, keepViewport = false) {
@@ -279,7 +280,7 @@ export async function duplicateBoard() {
   // a copy is always your own board: new id, new key, not shared
   const copy: BoardDoc = {
     id: newId(),
-    title: `${doc.title} (copy)`,
+    title: `${boardName(doc)} (copy)`,
     elements: doc.elements,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -481,7 +482,7 @@ export function startPersistence() {
       clearTimeout(saveTimer)
       saveTimer = setTimeout(() => void flushSave(), 500)
       if (s.cloud && persisted) s.setSync('saving')
-      if (s.doc.title !== p.doc.title) setTitle(s.doc)
+      if (s.doc.title !== p.doc.title || (!isNamed(s.doc.title) && s.doc.elements !== p.doc.elements)) setTitle(s.doc)
     }
     if (s.viewport !== p.viewport && s.loaded) {
       clearTimeout(vpTimer)

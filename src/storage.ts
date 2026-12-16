@@ -1,6 +1,7 @@
 import { createStore, del, get, set } from 'idb-keyval'
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import { customAlphabet } from 'nanoid'
+import { boardName } from './naming'
 import type { BoardDoc, BoardMeta, El } from './types'
 import { cleanElements, cleanTitle } from './sanitize'
 
@@ -71,7 +72,7 @@ export function onIndexChange(fn: () => void) {
 export async function saveBoard(doc: BoardDoc) {
   await write(`board:${doc.id}`, doc)
   const index = (await read<BoardMeta[]>('index')) ?? []
-  const meta: BoardMeta = { id: doc.id, title: doc.title, updatedAt: doc.updatedAt, count: doc.elements.filter((e) => e.type !== 'slide').length }
+  const meta: BoardMeta = { id: doc.id, title: boardName(doc), updatedAt: doc.updatedAt, count: doc.elements.filter((e) => e.type !== 'slide').length }
   if (doc.key) meta.key = doc.key
   const prev = index.find((m) => m.id === doc.id)
   // a board opened again after you removed it comes back to your list

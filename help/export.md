@@ -7,7 +7,7 @@ order: 8
 
 ## How do I export a board?
 
-Tap the **Export** button (the download arrow, top right) and choose:
+Tap the **Export** button (the download arrow, top right) and choose one of the formats below. The file is named after the board.
 
 - **PDF** — sharp at any size, great for printing and sending. Text stays text.
 - **PNG** — an image, for slides, chats and documents.
@@ -23,7 +23,7 @@ Yes. Select sticky notes, text or links, copy them (<kbd>⌘C</kbd>), and paste 
 
 ## Can I export only part of a board?
 
-Yes. Select the items you want first, then open **Export** and tick **Only selection**.
+Yes. Select the items you want first, then open **Export** and tick **Only selection**. To export a slide, select the slide: you get everything on it.
 
 Slide frames (the dashed outlines from [presenting](topic:presenting#how-do-i-make-a-presentation)) never show in exports.
 

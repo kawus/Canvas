@@ -37,7 +37,10 @@ import { copyPicture, exportPdf, exportPng, exportSvg } from '../export'
 import { previewSound } from '../sound'
 import { appleKeys, touchFirst } from '../platform'
 import { allBoards, onLibraryChange, pull, type BoardRow } from '../library'
-import { contentOf } from '../geometry'
+import { boxIntersects, contentOf, getBounds } from '../geometry'
+import { autoName, boardName, isNamed, UNNAMED } from '../naming'
+import { slideBox } from '../slides'
+import type { El, SlideEl } from '../types'
 import { refreshPreview } from '../preview'
 import { openPortal, track } from '../pro'
 import { selectedElements, useStore, type ThemePref } from '../store'
@@ -98,6 +101,9 @@ function SyncIndicator() {
 
 export function BoardMenu() {
   const title = useStore((s) => s.doc.title)
+  const elements = useStore((s) => s.doc.elements)
+  // a board nobody has named goes by its first words
+  const shown = isNamed(title) ? title : autoName(elements)
   const id = useStore((s) => s.doc.id)
   const setTitle = useStore((s) => s.setTitle)
   const theme = useStore((s) => s.theme)
@@ -147,19 +153,19 @@ export function BoardMenu() {
       </button>
       <input
         className="title-input"
-        value={title}
+        value={shown}
         aria-label="Board name"
-        placeholder="Untitled"
+        placeholder={UNNAMED}
         spellCheck={false}
         readOnly={!editKey}
         onChange={(e) => setTitle(e.target.value)}
         onFocus={(e) => e.target.select()}
-        onBlur={(e) => !e.target.value.trim() && setTitle('Untitled')}
+        onBlur={(e) => !e.target.value.trim() && setTitle(UNNAMED)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === 'Escape') (e.target as HTMLInputElement).blur()
           e.stopPropagation()
         }}
-        size={Math.max(4, Math.min(28, title.length + 1))}
+        size={Math.max(4, Math.min(28, shown.length + 1))}
         data-testid="title"
       />
       <SyncIndicator />
@@ -187,7 +193,7 @@ export function BoardMenu() {
                   }}
                   hint={timeAgo(b.updatedAt)}
                 >
-                  {b.title || 'Untitled'}
+                  {b.title || UNNAMED}
                 </MenuItem>
               ))}
             </>
@@ -516,7 +522,7 @@ export function ShareButton() {
                     disabled={empty && editable}
                     onClick={() => {
                       shared()
-                      navigator.share({ title: doc.title, url }).catch(() => {})
+                      navigator.share({ title: boardName(doc), url }).catch(() => {})
                     }}
                   >
                     More…
@@ -555,6 +561,13 @@ export function ShareButton() {
   )
 }
 
+/** The selected items, with everything on the selected slides, in board order. */
+function withSlideContents(all: El[], sel: El[], slides: SlideEl[]) {
+  const ids = new Set(sel.filter((e) => e.type !== 'slide').map((e) => e.id))
+  const boxes = slides.map(slideBox)
+  return all.filter((e) => e.type !== 'slide' && (ids.has(e.id) || boxes.some((b) => boxIntersects(getBounds(e), b))))
+}
+
 export function ExportButton() {
   const doc = useStore((s) => s.doc)
   const selectedIds = useStore((s) => s.selectedIds)
@@ -565,7 +578,10 @@ export function ExportButton() {
 
   const sel = selectedElements({ doc, selectedIds })
   const useSel = onlySelection && sel.length > 0
-  const els = contentOf(useSel ? sel : doc.elements)
+  // a selected slide stands for what's on it
+  const slides = sel.filter((e): e is SlideEl => e.type === 'slide')
+  const els = useSel ? withSlideContents(doc.elements, sel, slides) : contentOf(doc.elements)
+  const name = boardName(doc)
   const setUpgradeOpen = useStore((s) => s.setUpgradeOpen)
   // the "Made with Canvas" line on exports goes away with Pro
   const markShown = useStore((s) => !!s.pro.paywall && !s.pro.active)
@@ -577,7 +593,7 @@ export function ExportButton() {
     }
     setBusy(true)
     try {
-      await fn(els, doc.title)
+      await fn(els, name)
       setOpen(false)
     } catch (err) {
       console.error(err)
@@ -604,7 +620,10 @@ export function ExportButton() {
       </button>
       {open && (
         <div className="popover popover-right" role="menu">
-          <div className="menu-heading">Export {useSel ? `${sel.length} selected` : 'board'}</div>
+          <div className="menu-heading">
+            Export{' '}
+            {!useSel ? 'board' : slides.length === sel.length ? (slides.length === 1 ? 'slide' : `${slides.length} slides`) : `${sel.length} selected`}
+          </div>
           <MenuItem icon={<FileText />} onClick={() => run(exportPdf)} hint="Vector" testId="export-pdf">
             PDF
           </MenuItem>

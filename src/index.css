@@ -506,6 +506,10 @@ svg.lucide {
     transform: translateY(4px);
   }
 }
+/* a divider with nothing before it (photos only: no colour or size) isn't drawn */
+.style-panel > .sep:first-child {
+  display: none;
+}
 .sep {
   width: 0.5px;
   align-self: stretch;
@@ -3358,7 +3362,11 @@ button:focus:not(:focus-visible) {
   width: 15px;
   height: 15px;
 }
-.crop-bar .sep {
+.crop-bar /* a divider with nothing before it (photos only: no colour or size) isn't drawn */
+.style-panel > .sep:first-child {
+  display: none;
+}
+.sep {
   width: 0.5px;
   height: 20px;
   margin: 0 2px;

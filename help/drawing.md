@@ -28,7 +28,7 @@ Yes. Draw a rough line, circle or rectangle with the pen (mouse, finger or Apple
 ## How do I add shapes, sticky notes and text?
 
 - **Shapes:** pick Rectangle or Ellipse and drag on the board. Hold <kbd>Shift</kbd> for a perfect square or circle.
-- **Sticky notes:** pick Sticky note and tap where you want one, then type. Text wraps and shrinks to fit the note. On a computer you can also press <kbd>N</kbd> and just start typing: the note appears in the middle of the screen. <kbd>Esc</kbd>, <kbd>N</kbd> and type again for the next one.
+- **Sticky notes:** pick Sticky note and tap where you want one, then type. Text wraps and shrinks to fit the note. On a computer you can also press <kbd>N</kbd> and just start typing: the note appears in the middle of the screen. <kbd>Esc</kbd>, <kbd>N</kbd> and type again for the next one: it goes to the right of the last, and a new row starts underneath when the row reaches the edge of the screen, so your notes read in the order you wrote them.
 
 While you write a note, or with a note selected, press <kbd>Tab</kbd> and the next note starts right beside it, joined by a soft line; <kbd>Tab</kbd> again to keep going. A mind map grows just by typing. To branch from an earlier note, select it and press <kbd>Tab</kbd>. Leave a new note empty and it goes away again, line and all. The lines follow when you move the notes.
 
@@ -53,11 +53,11 @@ Yes. Double-click (or double-tap) a rectangle or ellipse, or select it and press
 
 ## How do I make a flowchart quickly?
 
-Write in a shape, then press <kbd>Tab</kbd>: the next shape starts right beside it, the same kind and colour, joined by an arrow, ready for you to type. <kbd>Tab</kbd> again to keep going. To branch, select an earlier shape and press <kbd>Tab</kbd>. Leave a new shape empty and it goes away again, arrow and all. It works just like <kbd>Tab</kbd> on sticky notes, which makes a mind map.
+Write in a shape, then press <kbd>Tab</kbd>: the next shape starts right beside it, the same kind and colour, joined by an arrow, ready for you to type. <kbd>Tab</kbd> again to keep going. To branch, select an earlier shape and press <kbd>Tab</kbd>. At the edge of the screen, the next shape still goes beside the last one and the board moves along with you. Leave a new shape empty and it goes away again, arrow and all. It works just like <kbd>Tab</kbd> on sticky notes, which makes a mind map.
 
 ## Can I write on an arrow?
 
-Yes. Double-click (or double-tap) an arrow or line, or select it and press <kbd>Enter</kbd>, then type a short label, like "yes" or "after the brief". It sits on the middle of the line, and the line makes room for it. If the label is longer than the arrow, it sits just above it instead. The label moves with the arrow, so it stays in place when you move what the arrow connects. Type a word from a label into the launcher (<kbd>⌘K</kbd>) to find it.
+Yes. Double-click (or double-tap) an arrow or line, or select it and press <kbd>Enter</kbd>, then type a short label, like "yes" or "after the brief". It sits on the middle of the line, and the line makes room for it. If the label is longer than the arrow, it sits just above it instead, wrapped to fit the gap between the things the arrow joins. The label moves with the arrow, so it stays in place when you move what the arrow connects. Type a word from a label into the launcher (<kbd>⌘K</kbd>) to find it.
 
 ## How do arrows connect to things?
 
@@ -76,7 +76,7 @@ The **⋯** button holds Duplicate, Bring to front and Send to back.
 
 ## How do I select, move and resize?
 
-With the Select tool, click an item, or drag a box around several. Drag to move them; drag a corner handle to resize (hold <kbd>Shift</kbd> to keep the proportions). The arrow keys nudge a selection, and <kbd>⌫</kbd> deletes it.
+With the Select tool, click an item, or drag a box around several. An empty rectangle or circle is selected by clicking its outline or anywhere inside it; dragging from inside it still draws a box, so you can select what's in it. Drag to move them; drag a corner handle to resize (hold <kbd>Shift</kbd> to keep the proportions). The arrow keys nudge a selection, and <kbd>⌫</kbd> deletes it.
 
 To copy, use <kbd>⌘C</kbd> / <kbd>⌘V</kbd>, <kbd>⌘D</kbd> to duplicate, or hold <kbd>⌥ Option</kbd> while dragging. A duplicate goes right beside the original, lined up with it, so you can see it straight away.
 

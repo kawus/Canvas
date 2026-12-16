@@ -10,7 +10,10 @@ import type { Box, El, Point } from './types'
  */
 export function freeSpot(w: number, h: number, taken: Box[] = []): Point {
   const s = useStore.getState()
-  const [cx, cy] = toWorld(s.viewport, window.innerWidth / 2, window.innerHeight / 2)
+  // the middle of the part of the screen that's clear of buttons, so a tall arrival isn't under the toolbar
+  const a = clearArea()
+  const cx = (a.minX + a.maxX) / 2
+  const cy = (a.minY + a.maxY) / 2
   const pad = 16
   const boxes = [...s.doc.elements.map((e) => geometricBounds([e])!), ...taken]
   const fits = (x: number, y: number) => {
@@ -35,17 +38,18 @@ export const boxAt = ([x, y]: Point, w: number, h: number): Box => ({
 
 /**
  * The part of the screen that's clear of Canvas's own buttons (the top bars, the
- * toolbar), in board coordinates. On a phone the undo row sits under the top bar.
+ * toolbar, and the style bar and messages that appear above it once something new
+ * is selected), in board coordinates. On a phone the undo row sits under the top bar.
  */
 export function clearArea(): Box {
   const s = useStore.getState()
   const phone = window.innerWidth <= 760
   const [minX, minY] = toWorld(s.viewport, 12, phone ? 116 : 68)
-  const [maxX, maxY] = toWorld(s.viewport, window.innerWidth - 12, window.innerHeight - 104)
+  const [maxX, maxY] = toWorld(s.viewport, window.innerWidth - 12, window.innerHeight - 164)
   return { minX, minY, maxX, maxY }
 }
 
-const GAP = 24
+export const GAP = 24
 const width = (b: Box) => b.maxX - b.minX
 const height = (b: Box) => b.maxY - b.minY
 const moved = (b: Box, x: number, y: number): Box => ({ minX: x, minY: y, maxX: x + width(b), maxY: y + height(b) })

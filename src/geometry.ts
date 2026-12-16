@@ -182,6 +182,29 @@ export function hitTopmost(elements: El[], p: Point, tol: number): El | null {
   return slide
 }
 
+/**
+ * The smallest empty, unfilled rectangle or circle with this point inside it.
+ * Only its outline counts as hitting it, so a drag from inside can still draw a
+ * selection box; a plain click there picks it instead.
+ */
+export function hollowAt(elements: El[], p: Point): El | null {
+  let best: El | null = null
+  let area = Infinity
+  for (const el of elements) {
+    if ((el.type !== 'rect' && el.type !== 'ellipse') || el.fill !== 'none' || el.text) continue
+    const b = getBounds(el)
+    if (!pointInBox(p, b)) continue
+    if (el.type === 'ellipse') {
+      const rx = (b.maxX - b.minX) / 2
+      const ry = (b.maxY - b.minY) / 2
+      if (rx < 1 || ry < 1 || Math.hypot((p[0] - b.minX - rx) / rx, (p[1] - b.minY - ry) / ry) > 1) continue
+    }
+    const a = (b.maxX - b.minX) * (b.maxY - b.minY)
+    if (a < area) [best, area] = [el, a]
+  }
+  return best
+}
+
 /** Everything on the board except slide frames (for exports, previews and thumbnails). */
 export const contentOf = (els: El[]) => (els.some((e) => e.type === 'slide') ? els.filter((e) => e.type !== 'slide') : els)
 
