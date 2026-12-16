@@ -24,6 +24,7 @@ import { connectMyCanvas } from './boards'
 import { startCrop } from './crop'
 import { groupSelection, ungroupSelection } from './groups'
 import { myCanvasIn } from './library'
+import { isPanelArriving } from './panels'
 import { addLink, isUrl } from './moodboard'
 import { useStore } from './store'
 import type { Tool } from './types'
@@ -60,6 +61,8 @@ export function startKeyboard() {
       return
     }
     if (isTyping(e)) return
+    // a panel is opening and its code hasn't arrived yet: the keys are meant for it, not the board
+    if (isPanelArriving()) return
     const s = useStore.getState()
     if (s.editingId) return
     const mod = e.metaKey || e.ctrlKey
