@@ -41,6 +41,14 @@ if (boardPath) {
   history.replaceState(null, '', `${location.pathname.slice(0, boardPath.index + 1)}#${boardPath[1]}${key}`)
 }
 
+// Works offline: keep a copy of the app so it opens without internet (public/sw.js). Only on the
+// real site, after the board is up, so it never slows the first visit or gets in the way of development.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    setTimeout(() => navigator.serviceWorker.register('sw.js').catch(() => {}), 3000)
+  })
+}
+
 // The optional front page: with VITE_FRONT_PAGE=on, brand-new visitors see /intro/ first
 if (import.meta.env.VITE_FRONT_PAGE === 'on' && brandNew()) location.replace('intro/')
 else void boot()

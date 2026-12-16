@@ -7,7 +7,8 @@ A calm, minimal whiteboard for sketching, writing and simple shapes. It works wi
 - **Toolbar (FigJam-style groups):** Move (Select / Hand), Draw (Pen / Highlighter / Eraser), Shapes (Rectangle / Ellipse / Arrow / Line), Sticky note, Text, and **+** (Image / Link / Colour). A group shows the tool used last; tap it again, or press and hold, to pick another. The style bar is compact too: colour, stroke, fill and text size each open a small menu, and **⋯** holds duplicate and layer order — everything fits on an iPhone.
 - **Pen** is pressure-sensitive and smoothed even for fast strokes; the **Highlighter** draws wide, translucent ink.
 - **Sticky notes:** tap to place and start typing. Text wraps and shrinks to fit; 8 paper colours.
-- **Labels in shapes:** double-click (or double-tap, or press Enter on) a rectangle or ellipse to type inside it.
+- **Labels in shapes and on arrows:** double-click (or double-tap, or press Enter on) a rectangle or ellipse to type inside it, or an arrow or line to write a short label on its middle (the line makes room for it; a label longer than its line sits just above it). Line labels are laid out in `lineLabelLayout` (`src/layout.ts`).
+- **Flowcharts and mind maps by typing:** Tab on a sticky note starts the next note beside it, joined by a soft line; Tab on a shape starts the next shape of the same kind, joined by an arrow (`nextNote` in `src/actions.ts`).
 - **Connected arrows:** start or end an arrow on a shape, sticky, image or text and it attaches; move the shape and the arrow follows.
 - **Images:** paste, drag in (also straight from other websites), or pick from Photos/Files (**+** or I). Images are resized and stored separately so boards stay quick to sync. New items find free space instead of landing on top of each other.
 - **Moodboards:** paste or drop a web address to get a **link card** with the page's preview image, title and site (YouTube and Vimeo included); double-click or tap it to open the page. Add **colour swatches** with their hex code from **+ → Colour**, or select a photo and tap **Palette** to pull its main colours out as swatches. Double-click an image to **crop** it (the original is kept, so you can always widen the crop again). Select a few things and tap **Tidy up** to arrange them into neat masonry columns (several images added at once arrive tidied).
@@ -24,6 +25,7 @@ A calm, minimal whiteboard for sketching, writing and simple shapes. It works wi
 - **Edit together (Pro):** an **edit link** invites people to edit with you in real time: cursors with names, selections and drawings as they happen, avatars of who's there. Undo only undoes your own changes. The owner needs Pro; guests join free.
 - **Welcome tour:** first-time visitors get a short animated welcome and three steps (Create, Everywhere, Share & present). On iPhone and iPad in Safari, a fourth step shows how to add Canvas to the Home Screen. It's shown once; add `?tour` to the address to see it again.
 - **A calm, warm feel:** paper tones, things lift while dragged, land softly, fade when deleted and glide when tidied (all off with reduced motion). Optional **Sounds** in the board menu, made with Web Audio (`src/sound.ts`): an "ambient" audio session, so iPhone and iPad keep them quiet on silent.
+- **Works offline:** a service worker (`public/sw.js`, registered in `src/main.tsx`, production only) keeps a copy of the app, so it opens without internet. Pages always come from the internet first (so a new release shows up straight away), the app's files are saved per release and older ones cleared, and `/api/` (boards, images, sync, sharing) is never touched. To switch it off, replace `public/sw.js` with the two-line version in its header comment and deploy.
 - **Light and dark mode** (follows the system by default). On iPad you can "Add to Home Screen" to use it full-screen like an app.
 
 ## Front page (optional)
@@ -92,6 +94,7 @@ User help lives at **`/help/`** (e.g. `canvas-xyz.vercel.app/help/`), separate f
 | ⌥A / ⌥H / ⌥D | Align left / centre / right | ⌥W / ⌥V / ⌥S | Align top / middle / bottom |
 | ⇧⌥H / ⇧⌥V | Space evenly across / down | ⌘ while dragging | Don't snap |
 | T | Text (or double-click canvas) | ⌘ + scroll / pinch | Zoom |
+| Tab | Next note or shape, joined | ⇧2 | Zoom to selection |
 | ? | Shortcuts & help | | |
 
 ## Run it locally

@@ -81,9 +81,8 @@ The plan is in [instagram-plan.md](instagram-plan.md). Its dates started on Wed 
 ## Ideas for what to build next
 
 1. **More templates** (each one is a new way in from Google): kitchen renovation moodboard, wedding moodboard. (Brand identity is done.) Follow `docs/templates.md`.
-2. Works offline (the Home Screen app opens without internet).
-3. Keyword pages, if search data later shows demand: moodboard maker, whiteboard for iPad with Apple Pencil, presenting from a whiteboard.
+2. Keyword pages, if search data later shows demand: moodboard maker, whiteboard for iPad with Apple Pencil, presenting from a whiteboard.
 
-Built: font cards, place cards (maps from OpenStreetMap, addresses from its Nominatim service, both used lightly as their rules allow, with credit on the map) and voice notes.
+Built: works offline (16 Dec: the Home Screen app opens without internet), labels on arrows and flowcharts by Tab (16 Dec), font cards, place cards (maps from OpenStreetMap, addresses from its Nominatim service, both used lightly as their rules allow, with credit on the map) and voice notes.
 
 Decided against for now: a "send photos from your phone" QR handoff (people rarely use two devices at once; adding photos on the phone directly was polished instead); more shapes and board background colours (they'd chip away at the simplicity).

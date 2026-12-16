@@ -3,6 +3,7 @@ import {
   bringToFront,
   distributeSelection,
   type AlignMode,
+  canTab,
   canvasCopyIn,
   copySelection,
   createStickyAt,
@@ -148,10 +149,10 @@ export function startKeyboard() {
       return
     }
 
-    // Tab with one sticky note selected: the next note, beside it and joined by a line
+    // Tab with one sticky note or shape selected: the next one, beside it and joined by a line or arrow
     if (e.key === 'Tab' && !e.shiftKey && s.selectedIds.length === 1) {
       const el = s.doc.elements.find((x) => x.id === s.selectedIds[0])
-      if (el?.type === 'sticky') {
+      if (canTab(el)) {
         e.preventDefault()
         nextNote(el.id)
         return
@@ -192,6 +193,14 @@ export function startKeyboard() {
       case '!': // shift+1
         s.zoomToFit()
         return
+    }
+    // ⇧2: zoom to the selection (⇧1 does too, with something selected); e.code, as ⇧2 types " or @
+    if (e.shiftKey && e.code === 'Digit2' && s.selectedIds.length) {
+      e.preventDefault()
+      s.zoomToFit()
+      return
+    }
+    switch (e.key) {
       case ')': // shift+0
         s.zoomTo(1)
         return

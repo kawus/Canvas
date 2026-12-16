@@ -71,6 +71,8 @@ export interface LineEl extends Base {
   /** id of the element the start / end is attached to */
   start?: string
   end?: string
+  /** optional label, sitting on the middle of the line (the line makes room for it) */
+  text?: string
 }
 
 export interface TextEl extends Base {

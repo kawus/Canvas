@@ -17,7 +17,7 @@ Every time you open Canvas you're on a board, with the Select tool picked so a s
 
 ## Do I need to save?
 
-No. Everything saves automatically as you work, first on your device (so it also works offline) and then in the cloud. The little cloud icon next to the board's name shows where things stand:
+No. Everything saves automatically as you work, first on your device (so it also works offline) and then in the cloud. Once you've opened Canvas, it opens without internet too, for example on a plane: your boards are there, and the changes you make upload when you're back online. The little cloud icon next to the board's name shows where things stand:
 
 - **Cloud** — saved. The board's link works on any device.
 - **Spinning circle** — saving or loading.
@@ -32,7 +32,7 @@ Open the **board menu**. Your most recent boards are listed at the top. **All bo
 - **Scroll** with a mouse wheel or two fingers on a trackpad to move around. Hold <kbd>⌘</kbd> (or <kbd>Ctrl</kbd>) and scroll, or pinch, to zoom.
 - **Drag with the Hand tool**, or hold <kbd>Space</kbd> and drag.
 - On a **touchscreen**, drag with two fingers and pinch to zoom.
-- The buttons in the bottom-left corner zoom in and out; the last one fits everything on screen (<kbd>⇧1</kbd>). On an iPad held upright the corner keeps just **Zoom to fit**, so it never covers the toolbar: pinch to zoom. In a narrow window on a computer, the zoom buttons move up a row instead.
+- The buttons in the bottom-left corner zoom in and out; the last one fits everything on screen (<kbd>⇧1</kbd>), or just what's selected. On an iPad held upright the corner keeps just **Zoom to fit**, so it never covers the toolbar: pinch to zoom. In a narrow window on a computer, the zoom buttons move up a row instead.
 
 ## Is there a way to hide all the buttons?
 

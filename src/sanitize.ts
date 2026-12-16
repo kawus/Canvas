@@ -100,6 +100,7 @@ export function cleanElement(raw: unknown): El | null {
       if (!SIZES.has(o.size as string)) o.size = 'm'
       optMatch(o, 'start', ID)
       optMatch(o, 'end', ID)
+      optText(o, 'text', 2_000)
       break
     case 'text':
       if (!nums(o, ['x', 'y'])) return null

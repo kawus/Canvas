@@ -95,8 +95,8 @@ export function createStickyAt(x: number, y: number, text = '') {
 }
 
 /** Elements whose text is edited in place: free text, stickies and shape labels. */
-export function isEditable(el: El | null | undefined): el is TextEl | StickyEl | BoxEl {
-  return !!el && (el.type === 'text' || el.type === 'sticky' || el.type === 'rect' || el.type === 'ellipse')
+export function isEditable(el: El | null | undefined): el is TextEl | StickyEl | BoxEl | LineEl {
+  return !!el && (el.type === 'text' || el.type === 'sticky' || el.type === 'rect' || el.type === 'ellipse' || el.type === 'line' || el.type === 'arrow')
 }
 
 export function finishEditing() {
@@ -113,8 +113,8 @@ export function finishEditing() {
   }
   const text = (el.text ?? '').replace(/\s+$/, '')
 
-  // a note started with Tab and left empty goes again, with its line
-  if (el.type === 'sticky' && !text.trim() && tabbed.has(id)) {
+  // a note or shape started with Tab and left empty goes again, with its line
+  if (el.type !== 'text' && !text.trim() && tabbed.has(id)) {
     tabbed.delete(id)
     const without = s.doc.elements.filter((e) => e.id !== id && !((e.type === 'line' || e.type === 'arrow') && (e.start === id || e.end === id)))
     s.setElementsLive(without)
@@ -145,30 +145,41 @@ export function finishEditing() {
   s.select([id])
 }
 
-/** Notes started with Tab that haven't been written in yet. */
+/** Notes and shapes started with Tab that haven't been written in yet. */
 const tabbed = new Set<string>()
 
+/** Whether Tab grows the board from this element: sticky notes (a mind map) and shapes (a flowchart). */
+export const canTab = (el: El | null | undefined): el is StickyEl | BoxEl =>
+  !!el && (el.type === 'sticky' || el.type === 'rect' || el.type === 'ellipse')
+
 /**
- * Tab while writing a sticky note (or with one selected): it's done, and the next one starts right beside
- * it (or wherever there's room nearby), joined by a line. Tab again to keep going,
- * so a mind map grows just by typing. Leave the new note empty and it goes again.
+ * Tab while writing a sticky note or a shape's label (or with one selected): it's done, and the next
+ * one starts right beside it (or wherever there's room nearby). Notes are joined by a soft line, like a
+ * mind map; shapes by an arrow in their own colour, like a flowchart. Tab again to keep going, so it
+ * grows just by typing. Leave the new one empty and it goes again.
  */
 export function nextNote(fromId?: string) {
   const s = S()
-  // from the note being written, or from a selected note
+  // from the note or shape being written, or from a selected one
   const cur = s.doc.elements.find((e) => e.id === (fromId ?? s.editingId))
-  if (!cur || cur.type !== 'sticky') return
+  if (!canTab(cur)) return
   if (s.editingId) finishEditing()
-  const gap = 72
+  const gap = cur.type === 'sticky' ? 72 : 96
   const want = { minX: cur.x + cur.w + gap, minY: cur.y, maxX: cur.x + cur.w * 2 + gap, maxY: cur.y + cur.h }
   const spot = settleBox(want, { onScreen: true })
-  const note: StickyEl = { id: newElementId(), type: 'sticky', color: cur.color, x: spot.minX, y: spot.minY, w: cur.w, h: cur.h, text: '', fontSize: cur.fontSize }
-  // the line's ends follow the two notes (bindings.ts works them out)
-  const line: LineEl = { id: newElementId(), type: 'line', color: 'gray', size: 's', x1: cur.x + cur.w, y1: cur.y + cur.h / 2, x2: note.x, y2: note.y + note.h / 2, start: cur.id, end: note.id }
+  const next: StickyEl | BoxEl =
+    cur.type === 'sticky'
+      ? { id: newElementId(), type: 'sticky', color: cur.color, x: spot.minX, y: spot.minY, w: cur.w, h: cur.h, text: '', fontSize: cur.fontSize }
+      : { id: newElementId(), type: cur.type, color: cur.color, x: spot.minX, y: spot.minY, w: cur.w, h: cur.h, size: cur.size, fill: cur.fill, ...(cur.fontSize ? { fontSize: cur.fontSize } : {}) }
+  // the line's ends follow the two (bindings.ts works them out)
+  const line: LineEl =
+    cur.type === 'sticky'
+      ? { id: newElementId(), type: 'line', color: 'gray', size: 's', x1: cur.x + cur.w, y1: cur.y + cur.h / 2, x2: next.x, y2: next.y + next.h / 2, start: cur.id, end: next.id }
+      : { id: newElementId(), type: 'arrow', color: cur.color, size: cur.size, x1: cur.x + cur.w, y1: cur.y + cur.h / 2, x2: next.x, y2: next.y + next.h / 2, start: cur.id, end: next.id }
   const base = S().doc.elements
-  tabbed.add(note.id)
-  S().setElementsLive([...base, line, note])
-  startEditing(note.id, base)
+  tabbed.add(next.id)
+  S().setElementsLive([...base, line, next])
+  startEditing(next.id, base)
 }
 
 /** "Just start typing": put the first key pressed into the note or text being edited. */

@@ -247,6 +247,11 @@ svg.lucide {
 .text-editor::placeholder {
   color: var(--text-3);
 }
+/* an empty label on a line: the line doesn't run through "Add a label" */
+.text-editor[data-line]:placeholder-shown {
+  background: var(--canvas);
+  border-radius: 6px;
+}
 
 /* ---------- Floating chrome ---------- */
 

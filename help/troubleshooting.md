@@ -27,7 +27,7 @@ Safari can clear a website's storage after a while without visits. Your boards a
 
 ## The cloud icon shows a warning
 
-- **Offline:** you're not connected. Your changes are safe on this device and upload when you're back online.
+- **Offline:** you're not connected. Your changes are safe on this device and upload when you're back online. Canvas keeps working meanwhile, and opens without internet too (on a device where you've opened it before).
 - **Couldn't sync:** a temporary problem. Your changes are on this device, and Canvas tries again.
 - **Too large to sync:** the board is too big to upload (usually lots of large images). It's saved on this device only — try removing a few images, or split the board.
 

@@ -13,7 +13,7 @@ import {
 } from './constants'
 import { fontById, fontFamily } from './fonts'
 import { isEmbed, mediaOf } from './media'
-import { type BoxTextLayout, CARD_INSET, boxTextLayout, isList, linkLayout, textLinks, textListLayout } from './layout'
+import { type BoxTextLayout, CARD_INSET, boxTextLayout, isList, lineAroundLabel, lineLabelLayout, linkLayout, textLinks, textListLayout } from './layout'
 import { firstBaseline } from './textMetrics'
 import type { BoxEl, El, FreedrawEl, StickyEl, StrokePoint, TextEl, VoiceEl } from './types'
 
@@ -405,7 +405,12 @@ export function elementPrims(el: El, palette: Palette, assetUrl?: (hash: string)
     case 'arrow': {
       const sw = STROKE_WIDTH[el.size]
       const common: Attrs = { stroke: color, strokeWidth: sw, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
-      let d = `M${el.x1},${el.y1} L${el.x2},${el.y2}`
+      // a label sits on the middle of the line, and the line makes room for it
+      const label = lineLabelLayout(el)
+      const at = (t: number) => `${el.x1 + (el.x2 - el.x1) * t},${el.y1 + (el.y2 - el.y1) * t}`
+      let d = lineAroundLabel(el, label)
+        .map(([a, b]) => `M${at(a)} L${at(b)}`)
+        .join(' ')
       if (el.type === 'arrow') {
         const len = Math.hypot(el.x2 - el.x1, el.y2 - el.y1)
         if (len > 0.5) {
@@ -419,7 +424,9 @@ export function elementPrims(el: El, palette: Palette, assetUrl?: (hash: string)
           d += ` M${ax},${ay} L${el.x2},${el.y2} L${bx},${by}`
         }
       }
-      return [{ tag: 'path', attrs: { d, ...common } }]
+      const path: Prim = { tag: 'path', attrs: { d: d.trim() || `M${el.x2},${el.y2}`, ...common } }
+      if (!label) return [path]
+      return [path, { tag: 'text', attrs: { fontFamily: FONT_STACK, fontSize: label.fontSize, fill: color }, lines: label.lines }]
     }
     case 'text': {
       if (isList(el.text)) return [...listPrims(textListLayout(el), color), ...underlines(el, color)]

@@ -37,8 +37,8 @@ It also finds things on the board: type a word from a note, a link or a slide an
 | <kbd>⌥</kbd> + drag | Duplicate while dragging |
 | <kbd>⌫</kbd> | Delete |
 | <kbd>[</kbd> / <kbd>]</kbd> | Send to back / Bring to front |
-| <kbd>Enter</kbd> | Edit the selected text or label, or crop the selected image |
-| <kbd>Tab</kbd> (on a sticky note) | Start the next note beside it, joined by a line |
+| <kbd>Enter</kbd> | Edit the selected text or label (on a shape, arrow or line), or crop the selected image |
+| <kbd>Tab</kbd> (on a sticky note or shape) | Start the next one beside it, joined by a line (notes) or an arrow (shapes) |
 | Arrow keys | Nudge the selection |
 | <kbd>⌘</kbd> while dragging | Don't snap |
 
@@ -55,7 +55,8 @@ It also finds things on the board: type a word from a note, a link or a slide an
 | Key | Action |
 | --- | --- |
 | <kbd>⌘</kbd> + scroll, or pinch | Zoom |
-| <kbd>⇧1</kbd> | Zoom to fit everything |
+| <kbd>⇧1</kbd> | Zoom to fit everything (or just the selection, if something is selected) |
+| <kbd>⇧2</kbd> | Zoom to the selection |
 | <kbd>⇧0</kbd> | Zoom to 100% |
 | <kbd>F</kbd> | Focus mode: hide everything but the board (<kbd>F</kbd> or <kbd>Esc</kbd> to bring the tools back) |
 | <kbd>?</kbd> | Show the shortcuts in Canvas |

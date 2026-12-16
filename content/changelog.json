@@ -14,8 +14,14 @@
         {
           "id": "shapes",
           "name": "Shapes, lines and arrows",
-          "text": "Rectangles, ellipses, lines and arrows that attach to what they point at.",
+          "text": "Rectangles, ellipses, lines and arrows that attach to what they point at, with a short label on any arrow.",
           "added": "2026-10-29"
+        },
+        {
+          "id": "flowchart",
+          "name": "Flowcharts by typing",
+          "text": "Write in a shape and press Tab: the next shape starts beside it, joined by an arrow.",
+          "added": "2026-12-16"
         },
         {
           "id": "straighten",
@@ -228,6 +234,12 @@
           "added": "2026-10-31"
         },
         {
+          "id": "offline",
+          "name": "Works offline",
+          "text": "Once you've opened Canvas, it opens without internet too. Changes upload when you're back online.",
+          "added": "2026-12-16"
+        },
+        {
           "id": "backup",
           "name": "Back up by email",
           "text": "Email yourself your private link, so your boards are never lost.",
@@ -333,6 +345,32 @@
     }
   ],
   "releases": [
+    {
+      "date": "2026-12-16",
+      "title": "Words on arrows, and Canvas without internet",
+      "items": [
+        {
+          "text": "Write on an arrow: double-click it (or select it and press Enter) and type a short label like “yes” or “after the brief”. The line makes room for it, and a label longer than its arrow sits just above it.",
+          "feature": "shapes"
+        },
+        {
+          "text": "Flowcharts by typing: write in a shape and press Tab, and the next shape starts beside it, joined by an arrow. Tab again to keep going.",
+          "feature": "flowchart"
+        },
+        {
+          "text": "Canvas works offline: once you've opened it, it opens without internet too, on a plane or the Underground. Your boards are there, and changes upload when you're back online.",
+          "feature": "offline"
+        },
+        {
+          "text": "Zoom to the selection: with something selected, press ⇧2 or pick Zoom to selection in the launcher. Zoom to fit in the launcher now always shows the whole board.",
+          "feature": "zoom"
+        },
+        {
+          "text": "The launcher (⌘K) also finds words on arrows.",
+          "feature": "launcher"
+        }
+      ]
+    },
     {
       "date": "2026-11-29",
       "title": "Smoother checklists, and find on the board",

@@ -1,5 +1,6 @@
 import { HIGHLIGHT_SCALE, PEN_SIZE, STROKE_WIDTH } from './constants'
 import { measureText } from './textMetrics'
+import { lineLabelLayout } from './layout'
 import type { Box, El, Point } from './types'
 
 const boundsCache = new WeakMap<El, Box>()
@@ -32,14 +33,18 @@ export function getBounds(el: El): Box {
       b = { minX: el.x, minY: el.y, maxX: el.x + el.w, maxY: el.y + el.h }
       break
     case 'line':
-    case 'arrow':
+    case 'arrow': {
       b = {
         minX: Math.min(el.x1, el.x2),
         minY: Math.min(el.y1, el.y2),
         maxX: Math.max(el.x1, el.x2),
         maxY: Math.max(el.y1, el.y2),
       }
+      // a label can stand out past a short or straight line
+      const label = lineLabelLayout(el)
+      if (label) b = { minX: Math.min(b.minX, label.box.minX), minY: Math.min(b.minY, label.box.minY), maxX: Math.max(b.maxX, label.box.maxX), maxY: Math.max(b.maxY, label.box.maxY) }
       break
+    }
     case 'text': {
       const m = measureText(el.text || ' ', el.fontSize)
       b = { minX: el.x, minY: el.y, maxX: el.x + Math.max(m.width, el.fontSize * 0.3), maxY: el.y + m.height }
@@ -145,8 +150,12 @@ export function hitTest(el: El, p: Point, tol: number): boolean {
       return Math.abs(r - 1) * Math.min(rx, ry) <= pad
     }
     case 'line':
-    case 'arrow':
+    case 'arrow': {
+      // the label counts as part of the line, so it's easy to pick and double-click
+      const label = lineLabelLayout(el)
+      if (label && pointInBox(p, label.box)) return true
       return distToSegment(p, [el.x1, el.y1], [el.x2, el.y2]) <= pad
+    }
     case 'slide':
       // only its outline: what's inside stays easy to pick
       return !pointInBox(p, { minX: b.minX + pad, minY: b.minY + pad, maxX: b.maxX - pad, maxY: b.maxY - pad })

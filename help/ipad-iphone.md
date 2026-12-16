@@ -25,7 +25,7 @@ Some drawing apps open their menu when you squeeze an Apple Pencil Pro. Safari d
 
 - **Pinch** with two fingers to zoom.
 - **Drag with two fingers** to move around (or with one finger, once you've used Apple Pencil).
-- **Double-tap** a shape to type a label in it.
+- **Double-tap** a shape or an arrow to type a label on it.
 - **Press and hold** a toolbar button to see the other tools in its group.
 
 ## Can I write text with Apple Pencil?
@@ -34,7 +34,7 @@ Yes. Pick the Text tool and tap the board. The keyboard opens, and Scribble lets
 
 ## How do I put Canvas on my Home Screen?
 
-In Safari, tap the **Share** button, then **Add to Home Screen**. Canvas then opens full screen, like an app.
+In Safari, tap the **Share** button, then **Add to Home Screen**. Canvas then opens full screen, like an app, and without internet too: handy on a plane or the Underground. Changes you make offline upload when you're back online.
 
 > **Good to know:** the Home Screen app keeps its own storage, separate from Safari. The first time you use it, connect it to your other devices so your boards appear there too — see [Connect the Home Screen app](topic:devices#i-use-canvas-from-my-home-screen-how-do-i-connect-it).
 

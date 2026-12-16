@@ -51,9 +51,17 @@ Yes. Paste a list (from Notes, an email or a document) and it lands as text, wit
 
 Yes. Double-click (or double-tap) a rectangle or ellipse, or select it and press <kbd>Enter</kbd>, then type. The text stays centred in the shape when you resize it.
 
+## How do I make a flowchart quickly?
+
+Write in a shape, then press <kbd>Tab</kbd>: the next shape starts right beside it, the same kind and colour, joined by an arrow, ready for you to type. <kbd>Tab</kbd> again to keep going. To branch, select an earlier shape and press <kbd>Tab</kbd>. Leave a new shape empty and it goes away again, arrow and all. It works just like <kbd>Tab</kbd> on sticky notes, which makes a mind map.
+
+## Can I write on an arrow?
+
+Yes. Double-click (or double-tap) an arrow or line, or select it and press <kbd>Enter</kbd>, then type a short label, like "yes" or "after the brief". It sits on the middle of the line, and the line makes room for it. If the label is longer than the arrow, it sits just above it instead. The label moves with the arrow, so it stays in place when you move what the arrow connects. Type a word from a label into the launcher (<kbd>⌘K</kbd>) to find it.
+
 ## How do arrows connect to things?
 
-Start or end an arrow on a shape, sticky note, image, text or link card, and it attaches to it. Move the item later and the arrow follows. Arrows that start or end on empty space stay where you put them.
+Start or end an arrow on a shape, sticky note, image, text or link card, and it attaches to it. Move the item later and the arrow follows. Arrows that start or end on empty space stay where you put them. Double-click an arrow to write a label on it.
 
 ## How do I change colours and sizes?
 

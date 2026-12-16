@@ -119,7 +119,9 @@ function commands(boards: BoardRow[]): Command[] {
     add({ id: 'png', label: 'Export as image', words: 'download save png picture', group: 'Board', icon: <Image />, run: () => void exportPng(S().doc.elements, S().doc.title) })
     add({ id: 'copy-picture', label: 'Copy as picture', words: 'clipboard image png paste screenshot', group: 'Board', icon: <Image />, run: () => copyPictureNow() })
   }
-  add({ id: 'fit', label: 'Zoom to fit', words: 'whole board overview', group: 'Board', icon: <Maximize />, hint: '⇧ 1', run: () => S().zoomToFit() })
+  // with something selected, ⇧1 (and ⇧2) zooms to just that
+  if (sel.length) add({ id: 'fit-selection', label: 'Zoom to selection', words: 'zoom in closer focus fit', group: 'Board', icon: <Maximize />, hint: '⇧ 2', run: () => S().zoomToFit() })
+  add({ id: 'fit', label: 'Zoom to fit', words: 'whole board overview', group: 'Board', icon: <Maximize />, hint: '⇧ 1', run: () => { S().select([]); S().zoomToFit() } })
   add({ id: 'focus', label: 'Focus mode', words: 'hide tools distraction', group: 'Board', icon: <Focus />, hint: 'F', run: () => S().setFocus(true) })
   if (own && s.cloud) add({ id: 'versions', label: 'Earlier versions', words: 'history restore undo', group: 'Board', icon: <History />, run: () => S().setVersionsOpen(true) })
   add({ id: 'new', label: 'New board', words: 'blank create', group: 'Board', icon: <Plus />, run: () => void newBoard() })
@@ -157,6 +159,8 @@ function saysOf(el: El): string {
     case 'text':
     case 'rect':
     case 'ellipse':
+    case 'line':
+    case 'arrow':
       return plain(el.text)
     case 'link':
       return [el.title, el.site, el.url].filter(Boolean).join(' · ')
@@ -171,7 +175,7 @@ function saysOf(el: El): string {
   }
 }
 
-const KIND: Partial<Record<El['type'], string>> = { sticky: 'Sticky note', text: 'Text', rect: 'Shape', ellipse: 'Shape', link: 'Link', font: 'Font', swatch: 'Colour', slide: 'Slide' }
+const KIND: Partial<Record<El['type'], string>> = { sticky: 'Sticky note', text: 'Text', rect: 'Shape', ellipse: 'Shape', arrow: 'Arrow', line: 'Line', link: 'Link', font: 'Font', swatch: 'Colour', slide: 'Slide' }
 
 /** Things on the board that say what's typed (two letters or more): choosing one glides there. */
 function onBoard(q: string): Command[] {
@@ -186,7 +190,7 @@ function onBoard(q: string): Command[] {
     // the words around the match, short enough for one row
     const from = Math.max(0, at - 18)
     const label = (from > 0 ? '…' : '') + says.slice(from, from + 54) + (from + 54 < says.length ? '…' : '')
-    const icon = el.type === 'sticky' ? <StickyNote /> : el.type === 'link' ? <Link /> : el.type === 'swatch' ? <Palette /> : el.type === 'slide' ? <Presentation /> : el.type === 'rect' ? <Square /> : el.type === 'ellipse' ? <Circle /> : <Type />
+    const icon = el.type === 'sticky' ? <StickyNote /> : el.type === 'link' ? <Link /> : el.type === 'swatch' ? <Palette /> : el.type === 'slide' ? <Presentation /> : el.type === 'rect' ? <Square /> : el.type === 'ellipse' ? <Circle /> : el.type === 'arrow' || el.type === 'line' ? <ArrowUpRight /> : <Type />
     out.push({
       id: `find-${el.id}`,
       label,

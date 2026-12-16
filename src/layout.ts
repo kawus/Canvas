@@ -1,7 +1,7 @@
 import { LABEL_FONT, LINE_HEIGHT, STICKY_FONT } from './constants'
 import { mediaOf } from './media'
 import { firstBaseline, textWidth } from './textMetrics'
-import type { BoxEl, LinkEl, StickyEl, TextEl } from './types'
+import type { BoxEl, LineEl, LinkEl, StickyEl, TextEl } from './types'
 
 /** Greedy word wrap; words longer than the line are broken by character. */
 export function wrapText(text: string, fontSize: number, maxWidth: number): string[] {
@@ -394,4 +394,93 @@ export function hostOf(url: string) {
   } catch {
     return url
   }
+}
+
+/* ---------- Labels on lines and arrows ---------- */
+
+/** Size of a label on a line or arrow, and the width it wraps at. */
+export const LINE_LABEL_FONT = 16
+export const LINE_LABEL_WRAP = 200
+/** Room left around a label where the line stops. */
+const LINE_LABEL_PAD = 8
+
+export interface LineLabelLayout {
+  fontSize: number
+  /** middle of the line, where the label is centred */
+  cx: number
+  cy: number
+  top: number
+  height: number
+  /** too long for its line, so it sits beside it (and the line stays whole) */
+  beside: boolean
+  /** the label and the room around it, where the line breaks */
+  box: { minX: number; minY: number; maxX: number; maxY: number }
+  lines: { text: string; x: number; y: number }[]
+}
+
+const lineCache = new WeakMap<LineEl, LineLabelLayout>()
+
+/**
+ * A label on a line or arrow: short, centred on the line's middle (wrapped if it's long), with the
+ * line making room for it. On a line too short for it, it sits just above instead (beside a line
+ * that runs up and down), and the line stays whole, so the words never run into an arrowhead.
+ */
+export function lineLabelLayout(el: LineEl): LineLabelLayout | null {
+  if (!el.text) return null
+  const cached = lineCache.get(el)
+  if (cached) return cached
+  const fontSize = LINE_LABEL_FONT
+  const wrapped = wrapTextAt(el.text, fontSize, LINE_LABEL_WRAP)
+  const widths = wrapped.map((l) => textWidth(l.text, fontSize))
+  const width = Math.max(0, ...widths)
+  const lh = fontSize * LINE_HEIGHT
+  const height = wrapped.length * lh
+  const hw = width / 2 + LINE_LABEL_PAD
+  const hh = height / 2 + LINE_LABEL_PAD / 2
+  const dx = Math.abs(el.x2 - el.x1)
+  const dy = Math.abs(el.y2 - el.y1)
+  const len = Math.hypot(dx, dy)
+  // how much of the line is left on either side of the label (room for an arrowhead and a bit)
+  const half = Math.min(dx > 1e-6 ? hw / dx : Infinity, dy > 1e-6 ? hh / dy : Infinity)
+  const left = (0.5 - half) * len
+  const beside = !(left >= 24)
+  let cx = (el.x1 + el.x2) / 2
+  let cy = (el.y1 + el.y2) / 2
+  if (beside) {
+    if (dx >= dy) cy -= hh + (dx > 1e-6 ? (dy / dx) * hw : 0) + 2
+    else cx += hw + (dx / dy) * hh + 2
+  }
+  const top = cy - height / 2
+  const base = firstBaseline(fontSize)
+  const layout: LineLabelLayout = {
+    fontSize,
+    cx,
+    cy,
+    top,
+    height,
+    beside,
+    box: { minX: cx - hw, minY: cy - hh, maxX: cx + hw, maxY: cy + hh },
+    lines: wrapped.map((l, i) => ({ text: l.text, x: cx - widths[i] / 2, y: top + base + i * lh })),
+  }
+  lineCache.set(el, layout)
+  return layout
+}
+
+/**
+ * The parts of a line left showing around its label, as fractions along it (0 = start, 1 = end).
+ * Without a label it's the whole line; a label longer than its line leaves none.
+ */
+export function lineAroundLabel(el: LineEl, label: LineLabelLayout | null): [number, number][] {
+  if (!label || label.beside) return [[0, 1]]
+  const dx = Math.abs(el.x2 - el.x1)
+  const dy = Math.abs(el.y2 - el.y1)
+  const hw = (label.box.maxX - label.box.minX) / 2
+  const hh = (label.box.maxY - label.box.minY) / 2
+  // how far from the middle (in fractions of the line) the line leaves the label's box
+  const half = Math.min(dx > 1e-6 ? hw / dx : Infinity, dy > 1e-6 ? hh / dy : Infinity)
+  if (!Number.isFinite(half) || half >= 0.5) return []
+  return [
+    [0, 0.5 - half],
+    [0.5 + half, 1],
+  ]
 }
