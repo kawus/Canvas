@@ -1,5 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { pageOnly } from './analytics'
 import { routeFromHash, startPersistence } from './boards'
 import { Canvas } from './components/Canvas'
@@ -14,20 +14,13 @@ import { TextEditor } from './components/TextEditor'
 import { Toolbar } from './components/Toolbar'
 import { BoardMenu, ExportButton, ShareButton } from './components/TopBar'
 import { HelpButton, ShortcutsDialog } from './components/HelpButton'
-import { CropOverlay } from './components/CropOverlay'
-import { InsertDialog } from './components/Insert'
-import { LibraryDialogs } from './components/Library'
-import { StatsPage } from './components/Stats'
 import { UpgradeDialog, ViewBar } from './components/Upgrade'
-import { FontPicker } from './components/FontPicker'
-import { Launcher } from './components/Launcher'
-import { PlacePicker } from './components/PlacePicker'
-import { VoiceRecorder } from './components/VoiceRecorder'
-import { Versions } from './components/Versions'
-import { Welcome } from './components/Welcome'
-import { Presenter } from './components/Presenter'
 import { PencilMenu } from './components/PencilMenu'
 import { PresentButton } from './components/Slides'
+// panels and dialogs that open now and then load when first needed (a faster first load)
+import { CropOverlay, FontPicker, InsertDialog, Launcher, LibraryDialogs, PlacePicker, Presenter, StatsPage, Versions, VoiceRecorder } from './lazy'
+import { prefetchPanels } from './panels'
+import { Welcome } from './components/Welcome'
 import { PALETTE_DARK, PALETTE_LIGHT } from './constants'
 import { startKeyboard } from './keyboard'
 import { shouldWelcome } from './onboarding'
@@ -82,6 +75,8 @@ export default function App() {
     void claimFromUrl().then(refreshPro)
     startUpdates()
     const stopFeedback = startFeedback()
+    // the panels people open now and then, fetched quietly once the board is up
+    prefetchPanels()
     return () => {
       stopFeedback()
       stopPersist()
@@ -92,7 +87,9 @@ export default function App() {
   if (statsView)
     return (
       <>
-        <StatsPage />
+        <Suspense fallback={null}>
+          <StatsPage />
+        </Suspense>
         <Analytics beforeSend={pageOnly} />
       </>
     )

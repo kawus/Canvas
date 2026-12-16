@@ -67,7 +67,7 @@ export interface PastView {
   elements: El[]
 }
 
-interface State {
+export interface State {
   doc: BoardDoc
   loaded: boolean
   viewport: Viewport

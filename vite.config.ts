@@ -18,6 +18,21 @@ export default defineConfig({
     changelogPage(),
     // full addresses in the link-preview tags
     { name: 'site-url', transformIndexHtml: (html: string) => html.replaceAll('__SITE__', SITE) },
+    // a faster first load: the board waits for Geist (text is measured with it), so the app's page
+    // asks for it straight away, alongside the code, instead of once the styles have arrived
+    {
+      name: 'preload-geist',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(_html, ctx) {
+          if (ctx.path !== '/index.html' || !ctx.bundle) return
+          const font = Object.keys(ctx.bundle).find((f) => /Geist-Variable-[\w-]+\.woff2$/.test(f))
+          if (!font) return
+          return [{ tag: 'link', attrs: { rel: 'preload', href: `./${font}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head-prepend' }]
+        },
+      },
+    },
     // every player and map service (media.ts) must be allowed as a frame by the security policy (vercel.json)
     {
       name: 'player-hosts-in-policy',
